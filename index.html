@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Электроника-302 — Интерактивный 3D-магнитофон</title>
+<style>
+  :root {
+    --bg: #12100e;
+    --panel: rgba(28, 24, 21, 0.86);
+    --panel-border: rgba(255, 255, 255, 0.12);
+    --accent: #e5ff2b;
+    --accent-text: #141410;
+    --text: #f5f2ed;
+    --muted: #a89f96;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #2a241f 0%, #151210 68%, #0c0a09 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  }
+
+  #canvas-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    touch-action: none;
+  }
+
+  canvas#scene {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+
+  canvas#scene:active {
+    cursor: grabbing;
+  }
+
+  /* Верхняя панель */
+  .top-bar {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    left: 14px;
+    right: 14px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .brand-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+    pointer-events: auto;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    flex-shrink: 0;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+
+  .status-dot.rec {
+    background: #ff3b30;
+    box-shadow: 0 0 14px #ff3b30;
+  }
+
+  .brand-text {
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    pointer-events: auto;
+  }
+
+  .icon-pill {
+    height: 38px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--panel-border);
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.14s, border-color 0.2s, background 0.2s;
+  }
+
+  .icon-pill:active {
+    transform: scale(0.95);
+  }
+
+  .icon-pill.mp3-btn {
+    border-color: rgba(229, 255, 43, 0.45);
+    color: var(--accent);
+  }
+
+  .icon-pill svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Нижняя панель управления */
+  .bottom-dock {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    pointer-events: none;
+  }
+
+  .dock-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 440px;
+    pointer-events: auto;
+  }
+
+  .btn {
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid var(--panel-border);
+    background: var(--panel);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 0.14s, background 0.2s, box-shadow 0.2s;
+  }
+
+  .btn:active {
+    transform: scale(0.96);
+  }
+
+  .btn.primary {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+    box-shadow: 0 6px 24px rgba(229, 255, 43, 0.28);
+    min-width: 126px;
+  }
+
+  .btn.compact {
+    height: 38px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .btn.side-btn {
+    color: var(--accent);
+    min-width: 58px;
+  }
+
+  .slider-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--panel-border);
+    background: var(--panel);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    width: 100%;
+    max-width: 260px;
+  }
+
+  .slider-pill button {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 700;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .slider-pill input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    outline: none;
+  }
+
+  .slider-pill input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(229, 255, 43, 0.6);
+    cursor: pointer;
+  }
+
+  /* Всплывающее меню настроек / тембра и MP3 */
+  .drawer {
+    position: fixed;
+    top: 64px;
+    right: 14px;
+    width: min(320px, calc(100vw - 28px));
+    background: rgba(24, 21, 18, 0.94);
+    border: 1px solid var(--panel-border);
+    border-radius: 20px;
+    padding: 16px;
+    z-index: 20;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .drawer.open {
+    display: flex;
+  }
+
+  .drawer-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .drawer-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .drawer input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .drawer input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .drawer-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .toast {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: rgba(22, 20, 18, 0.92);
+    border: 1px solid rgba(229, 255, 43, 0.35);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 30;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s, transform 0.22s;
+    white-space: nowrap;
+    max-width: 90vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  #mp3-input {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="canvas-wrap">
+  <canvas id="scene"></canvas>
+</div>
+
+<div class="top-bar">
+  <div class="brand-box">
+    <span class="status-dot" id="status-dot"></span>
+    <div class="brand-text">
+      <div class="brand-title">ЭЛЕКТРОНИКА-302</div>
+      <div class="brand-sub" id="status-sub">СТОРОНА A • ВНУТРИ • 00:00</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="icon-pill mp3-btn" id="btn-mp3" title="Загрузить MP3 на кассету">
+      <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span>MP3</span>
+    </button>
+    <button class="icon-pill" id="btn-settings" title="Тембр и параметры">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+    </button>
+    <button class="icon-pill" id="btn-reset" title="Сбросить ракурс">302</button>
+  </div>
+</div>
+
+<div class="drawer" id="drawer">
+  <div class="drawer-row">
+    <div class="drawer-label"><span>ГРОМКОСТЬ (VOLUME)</span><span id="lbl-vol">75%</span></div>
+    <input type="range" id="rng-vol" min="0" max="100" value="75">
+  </div>
+  <div class="drawer-row">
+    <div class="drawer-label"><span>ТЕМБР ВЧ (TIMBRE)</span><span id="lbl-tone">65%</span></div>
+    <input type="range" id="rng-tone" min="0" max="100" value="65">
+  </div>
+  <div class="drawer-actions">
+    <button class="btn compact" id="btn-rew">&laquo; Перемотка</button>
+    <button class="btn compact" id="btn-ff">Вперёд &raquo;</button>
+  </div>
+  <div class="drawer-actions">
+    <button class="btn compact" id="btn-handle">Ручка</button>
+    <button class="btn compact" id="btn-load-side">Записать MP3</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Кассета МК-60 готова</div>
+<input type="file" id="mp3-input" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac">
+
+<div class="bottom-dock">
+  <div class="dock-row">
+    <button class="btn primary" id="btn-play">&#9654; Пуск</button>
+    <button class="btn" id="btn-door">&#9167; Открыть крышку</button>
+  </div>
+  <div class="dock-row">
+    <button class="btn compact" id="btn-eject">&#128252; Вынуть кассету</button>
+    <button class="btn compact side-btn" id="btn-flip">&#8635; A</button>
+  </div>
+  <div class="dock-row">
+    <div class="slider-pill">
+      <button id="vol-down" aria-label="Тише">&minus;</button>
+      <input type="range" id="bottom-vol" min="0" max="100" value="75" aria-label="Громкость">
+      <button id="vol-up" aria-label="Громче">+</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. АУДИО-ДВИЖОК: MP3 + ID3v1/ID3v2 ПАРСЕР + СИНТЕЗАТОР + ЩЕЛЧКИ РЕГУЛЯТОРОВ
+  // =========================================================================
+  class TapeAudioEngine {
+    constructor() {
+      this.ctx = null;
+      this.masterGain = null;
+      this.toneFilter = null;
+      this.analyser = null;
+      this.freqData = null;
+
+      this.volume = 0.75;
+      this.timbre = 0.65;
+      this.lastClickStep = Math.round(this.volume * 24);
+      this.lastToneStep = Math.round(this.timbre * 24);
+
+      this.mode = 'STOP'; // STOP | PLAY | REW | FF
+      this.side = 'A';
+      this.tracks = {
+        A: { title: 'Мелодия маяка', artist: 'МК-60 • Сторона A', buffer: null, url: null, duration: 48 },
+        B: { title: 'Ночной экспресс', artist: 'МК-60 • Сторона B', buffer: null, url: null, duration: 54 }
+      };
+
+      this.bufferSource = null;
+      this.htmlAudio = new Audio();
+      this.htmlAudio.crossOrigin = 'anonymous';
+      this.htmlAudio.loop = true;
+      this.useHtmlFallback = false;
+
+      this.playOffset = 0;
+      this.playStartedAt = 0;
+      this.synthTimer = null;
+      this.synthStep = 0;
+      this.hissNode = null;
+      this.hissGain = null;
+      this.vuLevel = 0;
+    }
+
+    ensureContext() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AC();
+        this.toneFilter = this.ctx.createBiquadFilter();
+        this.toneFilter.type = 'lowpass';
+        this.toneFilter.frequency.value = 1400 + this.timbre * 14500;
+        this.toneFilter.Q.value = 0.9;
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.volume;
+
+        this.analyser = this.ctx.createAnalyser();
+        this.analyser.fftSize = 128;
+        this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+
+        this.toneFilter.connect(this.masterGain);
+        this.masterGain.connect(this.analyser);
+        this.analyser.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    }
+
+    // Тактильный механический щелчок регулятора громкости/тембра и клавиш ЛПМ
+    playMechanicalClick(pitch = 1650, gainVal = 0.14, dur = 0.016) {
+      try {
+        this.ensureContext();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(260, now + dur);
+
+        g.gain.setValueAtTime(gainVal, now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.005);
+      } catch (_) {}
+    }
+
+    setVolume(v, silent = false) {
+      this.volume = Math.max(0, Math.min(1, v));
+      if (this.masterGain && this.ctx) {
+        this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.015);
+      }
+      this.htmlAudio.volume = this.volume;
+      const step = Math.round(this.volume * 24);
+      if (!silent && step !== this.lastClickStep) {
+        this.lastClickStep = step;
+        this.playMechanicalClick(1550 + step * 22, 0.13, 0.014);
+      }
+    }
+
+    setTimbre(t, silent = false) {
+      this.timbre = Math.max(0, Math.min(1, t));
+      if (this.toneFilter && this.ctx) {
+        const freq = 1100 + Math.pow(this.timbre, 1.5) * 15000;
+        this.toneFilter.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.02);
+      }
+      const step = Math.round(this.timbre * 24);
+      if (!silent && step !== this.lastToneStep) {
+        this.lastToneStep = step;
+        this.playMechanicalClick(1320 + step * 18, 0.11, 0.014);
+      }
+    }
+
+    startTapeHiss() {
+      this.stopTapeHiss();
+      if (!this.ctx) return;
+      const len = this.ctx.sampleRate * 2;
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.012;
+      }
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 1800;
+
+      const g = this.ctx.createGain();
+      g.gain.value = 0.25;
+
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(this.toneFilter);
+      src.start();
+      this.hissNode = src;
+      this.hissGain = g;
+    }
+
+    stopTapeHiss() {
+      if (this.hissNode) {
+        try { this.hissNode.stop(); } catch (_) {}
+        this.hissNode = null;
+      }
+    }
+
+    startSynth() {
+      this.stopSynth();
+      const notesA = [220, 261.63, 329.63, 293.66, 261.63, 246.94, 196.00, 220];
+      const notesB = [174.61, 220, 261.63, 349.23, 329.63, 261.63, 246.94, 196.00];
+      this.synthTimer = setInterval(() => {
+        if (this.mode !== 'PLAY' || !this.ctx) return;
+        const seq = this.side === 'A' ? notesA : notesB;
+        const f = seq[this.synthStep % seq.length];
+        this.synthStep++;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const sub = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now);
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(f * 0.5, now);
+
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.18, now + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+
+        osc.connect(g);
+        sub.connect(g);
+        g.connect(this.toneFilter);
+
+        osc.start(now);
+        sub.start(now);
+        osc.stop(now + 0.45);
+        sub.stop(now + 0.45);
+      }, 440);
+    }
+
+    stopSynth() {
+      if (this.synthTimer) {
+        clearInterval(this.synthTimer);
+        this.synthTimer = null;
+      }
+    }
+
+    play() {
+      this.ensureContext();
+      this.stopSourcesOnly();
+      this.mode = 'PLAY';
+      this.playMechanicalClick(720, 0.22, 0.032);
+      this.startTapeHiss();
+
+      const track = this.tracks[this.side];
+      if (track.buffer) {
+        this.useHtmlFallback = false;
+        const src = this.ctx.createBufferSource();
+        src.buffer = track.buffer;
+        src.loop = true;
+        src.connect(this.toneFilter);
+        const offset = this.playOffset % track.buffer.duration;
+        src.start(0, offset);
+        this.bufferSource = src;
+        this.playStartedAt = this.ctx.currentTime - offset;
+      } else if (track.url) {
+        this.useHtmlFallback = true;
+        this.htmlAudio.src = track.url;
+        this.htmlAudio.currentTime = this.playOffset || 0;
+        this.htmlAudio.play().catch(() => {});
+      } else {
+        this.useHtmlFallback = false;
+        this.playStartedAt = this.ctx.currentTime - this.playOffset;
+        this.startSynth();
+      }
+    }
+
+    stopSourcesOnly() {
+      this.stopSynth();
+      this.stopTapeHiss();
+      if (this.bufferSource) {
+        try { this.bufferSource.stop(); } catch (_) {}
+        this.bufferSource = null;
+      }
+      if (!this.htmlAudio.paused) {
+        this.playOffset = this.htmlAudio.currentTime;
+        this.htmlAudio.pause();
+      }
+    }
+
+    stop(withClick = true) {
+      if (this.mode === 'PLAY' && this.ctx && !this.useHtmlFallback) {
+        this.playOffset = Math.max(0, this.ctx.currentTime - this.playStartedAt);
+      }
+      this.stopSourcesOnly();
+      this.mode = 'STOP';
+      if (withClick) this.playMechanicalClick(540, 0.2, 0.03);
+    }
+
+    rewind(dir) {
+      this.ensureContext();
+      this.stopSourcesOnly();
+      this.mode = dir < 0 ? 'REW' : 'FF';
+      this.playMechanicalClick(860, 0.2, 0.025);
+      const track = this.tracks[this.side];
+      const dur = track.buffer ? track.buffer.duration : track.duration;
+      this.playOffset = (this.playOffset + dir * 6 + dur) % dur;
+      if (this.useHtmlFallback && track.url) {
+        this.htmlAudio.currentTime = this.playOffset;
+      }
+    }
+
+    getCurrentTime() {
+      const track = this.tracks[this.side];
+      const dur = track.buffer ? track.buffer.duration : (this.htmlAudio.duration || track.duration);
+      if (this.mode === 'PLAY') {
+        if (this.useHtmlFallback) return this.htmlAudio.currentTime || 0;
+        if (this.ctx) return (this.ctx.currentTime - this.playStartedAt) % Math.max(1, dur);
+      }
+      return this.playOffset % Math.max(1, dur);
+    }
+
+    getVuLevel() {
+      if (this.mode === 'STOP') {
+        this.vuLevel *= 0.85;
+        return this.vuLevel;
+      }
+      if (this.mode === 'REW' || this.mode === 'FF') {
+        this.vuLevel = 0.25 + Math.random() * 0.15;
+        return this.vuLevel;
+      }
+      if (this.analyser && this.freqData && !this.useHtmlFallback) {
+        this.analyser.getByteFrequencyData(this.freqData);
+        let sum = 0;
+        for (let i = 0; i < 24; i++) sum += this.freqData[i];
+        const raw = (sum / (24 * 255)) * 1.45;
+        this.vuLevel += (Math.min(1, raw) - this.vuLevel) * 0.28;
+      } else {
+        const pulse = 0.45 + 0.35 * Math.sin(performance.now() * 0.011) * Math.cos(performance.now() * 0.0047);
+        this.vuLevel += (pulse * this.volume - this.vuLevel) * 0.25;
+      }
+      return this.vuLevel;
+    }
+
+    // Парсер ID3v2 / ID3v1 для распознавания названия и исполнителя MP3
+    parseID3(arrayBuffer, fallbackName) {
+      const bytes = new Uint8Array(arrayBuffer);
+      let title = '';
+      let artist = '';
+
+      const decodeText = (slice) => {
+        if (!slice || slice.length === 0) return '';
+        const enc = slice[0];
+        const body = slice.subarray(1);
+        try {
+          if (enc === 1 || enc === 2) {
+            return new TextDecoder(enc === 1 ? 'utf-16' : 'utf-16be').decode(body).replace(/\0/g, '').trim();
+          }
+          if (enc === 3) {
+            return new TextDecoder('utf-8').decode(body).replace(/\0/g, '').trim();
+          }
+          const utf8 = new TextDecoder('utf-8', { fatal: false }).decode(body).replace(/\0/g, '').trim();
+          if (utf8.includes('\uFFFD')) {
+            return new TextDecoder('windows-1251').decode(body).replace(/\0/g, '').trim();
+          }
+          return utf8;
+        } catch (_) {
+          return '';
+        }
+      };
+
+      // ID3v2
+      if (bytes.length > 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+        const ver = bytes[3];
+        const tagSize = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
+        let pos = 10;
+        const limit = Math.min(bytes.length, 10 + tagSize);
+        while (pos + 10 < limit) {
+          const id = String.fromCharCode(bytes[pos], bytes[pos + 1], bytes[pos + 2], bytes[pos + 3]);
+          let fSize = ver === 4
+            ? ((bytes[pos + 4] & 0x7f) << 21) | ((bytes[pos + 5] & 0x7f) << 14) | ((bytes[pos + 6] & 0x7f) << 7) | (bytes[pos + 7] & 0x7f)
+            : (bytes[pos + 4] << 24) | (bytes[pos + 5] << 16) | (bytes[pos + 6] << 8) | bytes[pos + 7];
+          if (fSize <= 0 || pos + 10 + fSize > limit) break;
+          const payload = bytes.subarray(pos + 10, pos + 10 + fSize);
+          if (id === 'TIT2') title = decodeText(payload);
+          if (id === 'TPE1') artist = decodeText(payload);
+          pos += 10 + fSize;
+        }
+      }
+
+      // ID3v1 fallback
+      if ((!title || !artist) && bytes.length > 128) {
+        const tail = bytes.subarray(bytes.length - 128);
+        if (tail[0] === 0x54 && tail[1] === 0x41 && tail[2] === 0x47) {
+          const dec1251 = new TextDecoder('windows-1251');
+          if (!title) title = dec1251.decode(tail.subarray(3, 33)).replace(/\0/g, '').trim();
+          if (!artist) artist = dec1251.decode(tail.subarray(33, 63)).replace(/\0/g, '').trim();
+        }
+      }
+
+      const cleanFile = fallbackName.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      return {
+        title: title || cleanFile || 'MP3 Запись',
+        artist: artist || `MP3 • Сторона ${this.side}`
+      };
+    }
+
+    async loadAudioFile(file) {
+      this.ensureContext();
+      const wasPlaying = this.mode === 'PLAY';
+      if (wasPlaying) this.stop(false);
+
+      const url = URL.createObjectURL(file);
+      const ab = await file.arrayBuffer();
+      const meta = this.parseID3(ab, file.name);
+
+      let decoded = null;
+      try {
+        decoded = await this.ctx.decodeAudioData(ab.slice(0));
+      } catch (_) {
+        decoded = null;
+      }
+
+      this.tracks[this.side] = {
+        title: meta.title,
+        artist: meta.artist,
+        buffer: decoded,
+        url,
+        duration: decoded ? decoded.duration : 180
+      };
+      this.playOffset = 0;
+
+      if (wasPlaying) this.play();
+      return this.tracks[this.side];
+    }
+  }
+
+  // =========================================================================
+  // 2. ВСТРОЕННЫЙ 3D-ДВИЖОК (БЕЗ ВНЕШНИХ CDN) ДЛЯ «ЭЛЕКТРОНИКА-302»
+  // =========================================================================
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const audio = new TapeAudioEngine();
+
+  // Состояние магнитофона и камеры
+  const state = {
+    yaw: -0.18,         // поворот по горизонтали
+    pitch: 0.56,        // наклон сверху
+    zoom: 1.0,          // масштаб
+    doorOpen: 0,        // 0 = закрыта, 1 = открыта
+    targetDoor: 0,
+    cassetteOut: 0,     // 0 = в шахте, 1 = полностью вынута перед магнитофоном
+    targetCassetteOut: 0,
+    cassetteFlip: 0,    // 0 = сторона A, Math.PI = сторона B
+    targetFlip: 0,
+    handleOut: 0,       // 0 = сложена, 1 = выдвинута
+    targetHandle: 0,
+    reelAngle: 0,
+    activeKey: -1,      // 0:REC, 1:REW, 2:FF, 3:PLAY, 4:STOP, 5:EJECT
+    keyPress: [0, 0, 0, 0, 0, 0]
+  };
+
+  // Адаптивный базовый масштаб, чтобы вокруг магнитофона всегда был простор
+  function getBaseScale() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const minSide = Math.min(w, h);
+    const portraitFactor = h > w ? 0.78 : 0.92;
+    return (minSide / 520) * portraitFactor * state.zoom;
+  }
+
+  // Проекция 3D -> 2D с перспективой и правильной ориентацией осей (без зеркалирования!)
+  function project(x, y, z) {
+    // Поворот вокруг вертикальной оси Y (yaw)
+    const cy = Math.cos(state.yaw);
+    const sy = Math.sin(state.yaw);
+    const x1 = x * cy - z * sy;
+    const z1 = x * sy + z * cy;
+
+    // Поворот вокруг горизонтальной оси X (pitch)
+    const cp = Math.cos(state.pitch);
+    const sp = Math.sin(state.pitch);
+    const y2 = y * cp - z1 * sp;
+    const z2 = y * sp + z1 * cp;
+
+    const fov = 920;
+    const camDist = 660;
+    const depth = camDist + z2;
+    const persp = fov / Math.max(220, depth);
+    const scale = getBaseScale() * persp;
+
+    return {
+      x: canvas.clientWidth * 0.5 + x1 * scale,
+      y: canvas.clientHeight * 0.46 - y2 * scale, // Y вверх в 3D -> Y вверх на экране
+      z: z2,
+      scale
+    };
+  }
+
+  // Рисование выпуклого 3D-полигона по списку 3D-точек
+  function drawPoly3D(pts3, fill, stroke = null, lineWidth = 1) {
+    const pts = pts3.map(p => project(p[0], p[1], p[2]));
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) {
+      ctx.lineTo(pts[i].x, pts[i].y);
+    }
+    ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+    }
+    return pts;
+  }
+
+  // Рисование объёмного 3D-параллелепипеда с правильной сортировкой граней по глубине
+  function drawBox3D(cx, cy, cz, w, h, d, colors, rotX = 0, pivot = null) {
+    const hw = w * 0.5;
+    const hh = h * 0.5;
+    const hd = d * 0.5;
+
+    const local = [
+      [-hw, -hh, -hd], [hw, -hh, -hd], [hw, hh, -hd], [-hw, hh, -hd], // 0..3 задняя (Z-)
+      [-hw, -hh,  hd], [hw, -hh,  hd], [hw, hh,  hd], [-hw, hh,  hd]  // 4..7 передняя (Z+)
+    ];
+
+    const world = local.map(([lx, ly, lz]) => {
+      let px = cx + lx;
+      let py = cy + ly;
+      let pz = cz + lz;
+      if (rotX !== 0 && pivot) {
+        const dy = py - pivot[1];
+        const dz = pz - pivot[2];
+        const c = Math.cos(rotX);
+        const s = Math.sin(rotX);
+        py = pivot[1] + dy * c - dz * s;
+        pz = pivot[2] + dy * s + dz * c;
+      }
+      return [px, py, pz];
+    });
+
+    const faces = [
+      { idx: [4, 5, 6, 7], col: colors.front || colors.side, name: 'front' }, // Z+
+      { idx: [1, 0, 3, 2], col: colors.back  || colors.side, name: 'back'  }, // Z-
+      { idx: [3, 2, 6, 7], col: colors.top,                  name: 'top'   }, // Y+
+      { idx: [0, 1, 5, 4], col: colors.bottom|| colors.dark, name: 'bottom'}, // Y-
+      { idx: [5, 1, 2, 6], col: colors.right || colors.side, name: 'right' }, // X+
+      { idx: [0, 4, 7, 3], col: colors.left  || colors.side, name: 'left'  }  // X-
+    ];
+
+    const projectedFaces = faces.map(f => {
+      const pts = f.idx.map(i => project(world[i][0], world[i][1], world[i][2]));
+      // Проверка лицевой грани (winding order на экране)
+      const cross = (pts[1].x - pts[0].x) * (pts[2].y - pts[0].y) - (pts[1].y - pts[0].y) * (pts[2].x - pts[0].x);
+      const avgZ = pts.reduce((a, p) => a + p.z, 0) / 4;
+      return { ...f, pts, cross, avgZ };
+    }).filter(f => f.cross < 0);
+
+    projectedFaces.sort((a, b) => b.avgZ - a.avgZ);
+
+    for (const f of projectedFaces) {
+      ctx.beginPath();
+      ctx.moveTo(f.pts[0].x, f.pts[0].y);
+      for (let i = 1; i < 4; i++) ctx.lineTo(f.pts[i].x, f.pts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = f.col;
+      ctx.fill();
+      if (colors.edge) {
+        ctx.strokeStyle = colors.edge;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+    return world;
+  }
+
+  // Прямой (НЕ зеркальный!) текст на 3D-поверхности с проекцией в экранную плоскость
+  function drawText3D(text, x, y, z, sizePx, color, align = 'center', bold = true, plane = 'top') {
+    const p = project(x, y, z);
+    const pRight = project(x + 20, y, z);
+    const pDown = plane === 'top' ? project(x, y, z + 20) : project(x, y - 20, z);
+
+    const ux = (pRight.x - p.x) / 20;
+    const uy = (pRight.y - p.y) / 20;
+    const vx = (pDown.x - p.x) / 20;
+    const vy = (pDown.y - p.y) / 20;
+
+    // Если грань отвёрнута от камеры — не рисуем текст
+    if (ux * vy - uy * vx <= 0.02) return;
+
+    ctx.save();
+    ctx.transform(ux, uy, vx, vy, p.x, p.y);
+    ctx.font = `${bold ? '700' : '600'} ${sizePx}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+
+  // Объёмный поворотный регулятор (VOLUME / TIMBRE) с рисками и щелчками
+  function drawRotaryKnob3D(cx, cy, cz, radius, height, angle, label) {
+    const segs = 22;
+    const topPts = [];
+    const botPts = [];
+
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const dx = Math.cos(a) * radius;
+      const dz = Math.sin(a) * radius;
+      botPts.push(project(cx + dx, cy, cz + dz));
+      topPts.push(project(cx + dx, cy + height, cz + dz));
+    }
+
+    // Шкала делений вокруг ручки на алюминиевой панели
+    for (let t = 0; t <= 10; t++) {
+      const ta = -Math.PI * 0.75 + (t / 10) * Math.PI * 1.5;
+      const r1 = radius + 4;
+      const r2 = radius + (t % 5 === 0 ? 9 : 6.5);
+      const p1 = project(cx + Math.sin(ta) * r1, cy + 0.5, cz - Math.cos(ta) * r1);
+      const p2 = project(cx + Math.sin(ta) * r2, cy + 0.5, cz - Math.cos(ta) * r2);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.strokeStyle = t % 5 === 0 ? '#2b2623' : '#6e6862';
+      ctx.lineWidth = t % 5 === 0 ? 1.5 : 1;
+      ctx.stroke();
+    }
+
+    // Боковая цилиндрическая поверхность ручки
+    for (let i = 0; i < segs; i++) {
+      const n = (i + 1) % segs;
+      const cross = (botPts[n].x - botPts[i].x) * (topPts[i].y - botPts[i].y) - (botPts[n].y - botPts[i].y) * (topPts[i].x - botPts[i].x);
+      if (cross < 0) {
+        const shade = Math.round(95 + 55 * Math.cos((i / segs) * Math.PI * 2 - state.yaw));
+        ctx.beginPath();
+        ctx.moveTo(botPts[i].x, botPts[i].y);
+        ctx.lineTo(botPts[n].x, botPts[n].y);
+        ctx.lineTo(topPts[n].x, topPts[n].y);
+        ctx.lineTo(topPts[i].x, topPts[i].y);
+        ctx.closePath();
+        ctx.fillStyle = `rgb(${shade}, ${shade - 3}, ${shade - 6})`;
+        ctx.fill();
+      }
+    }
+
+    // Верхняя грань регулятора
+    ctx.beginPath();
+    ctx.moveTo(topPts[0].x, topPts[0].y);
+    for (let i = 1; i < segs; i++) ctx.lineTo(topPts[i].x, topPts[i].y);
+    ctx.closePath();
+    ctx.fillStyle = '#c8c3bc';
+    ctx.fill();
+    ctx.strokeStyle = '#6f6a64';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Центральный ребристый гребень регулятора (как на фото Электроники-302)
+    const dirX = Math.sin(angle);
+    const dirZ = -Math.cos(angle);
+    const perpX = Math.cos(angle);
+    const perpZ = Math.sin(angle);
+    const ridgeR = radius * 0.86;
+    const ridgeW = 2.4;
+
+    drawPoly3D([
+      [cx - dirX * ridgeR - perpX * ridgeW, cy + height + 1.8, cz - dirZ * ridgeR - perpZ * ridgeW],
+      [cx + dirX * ridgeR - perpX * ridgeW, cy + height + 1.8, cz + dirZ * ridgeR - perpZ * ridgeW],
+      [cx + dirX * ridgeR + perpX * ridgeW, cy + height + 1.8, cz + dirZ * ridgeR + perpZ * ridgeW],
+      [cx - dirX * ridgeR + perpX * ridgeW, cy + height + 1.8, cz - dirZ * ridgeR + perpZ * ridgeW]
+    ], '#8d8780', '#4f4a45', 0.8);
+
+    // Белая риска-указатель
+    const ind1 = project(cx + dirX * 3, cy + height + 2.1, cz + dirZ * 3);
+    const ind2 = project(cx + dirX * (radius * 0.84), cy + height + 2.1, cz + dirZ * (radius * 0.84));
+    ctx.beginPath();
+    ctx.moveTo(ind1.x, ind1.y);
+    ctx.lineTo(ind2.x, ind2.y);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    drawText3D(label, cx, cy + 0.6, cz - radius - 14, 6.2, '#3d3733', 'center', true, 'top');
+  }
+
+  // Компакт-кассета МК-60 (может находиться внутри шахты или полностью выниматься и переворачиваться)
+  function drawCassette3D(cx, cy, cz, liftY, outZ, flipAngle) {
+    const cw = 104;
+    const ch = 12;
+    const cd = 66;
+    const activeSide = Math.cos(flipAngle) >= 0 ? state.side : (state.side === 'A' ? 'B' : 'A');
+    const track = audio.tracks[activeSide];
+
+    // Корпус кассеты
+    drawBox3D(cx, cy + liftY, cz + outZ, cw, ch, cd, {
+      top: '#252322',
+      front: '#181615',
+      back: '#181615',
+      left: '#1f1d1c',
+      right: '#1f1d1c',
+      bottom: '#121110',
+      edge: '#3c3835'
+    });
+
+    const topY = cy + liftY + ch * 0.5 + 0.3;
+
+    // Бумажная этикетка МК-60 с прямым незеркальным текстом
+    drawPoly3D([
+      [cx - 44, topY, cz + outZ - 24],
+      [cx + 44, topY, cz + outZ - 24],
+      [cx + 44, topY, cz + outZ + 17],
+      [cx - 44, topY, cz + outZ + 17]
+    ], '#ede6d6', '#b8ae99', 0.8);
+
+    // Оранжево-красная фирменная полоса в верхней части этикетки
+    drawPoly3D([
+      [cx - 44, topY + 0.1, cz + outZ - 24],
+      [cx + 44, topY + 0.1, cz + outZ - 24],
+      [cx + 44, topY + 0.1, cz + outZ - 15],
+      [cx - 44, topY + 0.1, cz + outZ - 15]
+    ], '#d9532f');
+
+    // Маркировка стороны A / B и название трека
+    drawText3D(activeSide, cx - 35, topY + 0.3, cz + outZ - 19.5, 7.5, '#ffffff', 'center', true, 'top');
+    drawText3D('МК-60 • СТЕРЕО', cx + 4, topY + 0.3, cz + outZ - 19.5, 5.5, '#ffffff', 'center', true, 'top');
+
+    const shortTitle = (track.title || 'Без названия').slice(0, 22);
+    drawText3D(shortTitle, cx, topY + 0.3, cz + outZ + 12.5, 5.4, '#24201d', 'center', true, 'top');
+
+    // Прозрачное смотровое окно кассеты и две вращающиеся катушки
+    drawPoly3D([
+      [cx - 30, topY + 0.15, cz + outZ - 11],
+      [cx + 30, topY + 0.15, cz + outZ - 11],
+      [cx + 30, topY + 0.15, cz + outZ + 7],
+      [cx - 30, topY + 0.15, cz + outZ + 7]
+    ], '#1c2229', '#5a534a', 0.8);
+
+    // Магнитная лента между катушками
+    const lx = cx - 17;
+    const rx = cx + 17;
+    const rz = cz + outZ - 2;
+    drawPoly3D([
+      [lx, topY + 0.2, rz - 7],
+      [rx, topY + 0.2, rz - 7],
+      [rx, topY + 0.2, rz + 7],
+      [lx, topY + 0.2, rz + 7]
+    ], '#3b2316');
+
+    // Левая и правая бобышки с зубцами
+    [lx, rx].forEach((bx, idx) => {
+      const r = idx === 0 ? 7.5 : 6.2;
+      const pts = [];
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        pts.push(project(bx + Math.cos(a) * r, topY + 0.3, rz + Math.sin(a) * r));
+      }
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = '#e7e2d8';
+      ctx.fill();
+
+      // Зубцы вращения
+      for (let t = 0; t < 6; t++) {
+        const a = state.reelAngle + (t / 6) * Math.PI * 2;
+        const p1 = project(bx + Math.cos(a) * 2.5, topY + 0.4, rz + Math.sin(a) * 2.5);
+        const p2 = project(bx + Math.cos(a) * (r - 1.2), topY + 0.4, rz + Math.sin(a) * (r - 1.2));
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = '#252322';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+    });
+
+    // Трапециевидный выступ снизу кассеты
+    drawBox3D(cx, cy + liftY - 0.5, cz + outZ + cd * 0.5 + 3, 72, ch - 2, 7, {
+      top: '#201e1d',
+      front: '#141312',
+      left: '#1a1817',
+      right: '#1a1817'
+    });
+  }
+
+  // Главный цикл отрисовки 3D-магнитофона «ЭЛЕКТРОНИКА-302»
+  const hitZones = {};
+
+  function render() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    // Мягкая тень на столе под магнитофоном
+    drawPoly3D([
+      [-185, -36, -135],
+      [ 185, -36, -135],
+      [ 195, -36,  145],
+      [-195, -36,  145]
+    ], 'rgba(0, 0, 0, 0.42)');
+
+    // 1. Основной тёмно-коричневый корпус (W=340, H=58, D=236)
+    drawBox3D(0, 0, 0, 340, 58, 236, {
+      top:    '#573422',
+      front:  '#361f14',
+      back:   '#2d1910',
+      left:   '#422618',
+      right:  '#3a2115',
+      bottom: '#1e110b',
+      edge:   '#24140c'
+    });
+
+    // Складная хромированная ручка спереди
+    const hExt = state.handleOut * 34;
+    drawBox3D(-156, -14, 122 + hExt * 0.5, 7, 8, 16 + hExt, { top: '#b8b4ae', front: '#8c8882', left: '#9e9a94', right: '#78746e' });
+    drawBox3D( 156, -14, 122 + hExt * 0.5, 7, 8, 16 + hExt, { top: '#b8b4ae', front: '#8c8882', left: '#9e9a94', right: '#78746e' });
+    const handlePts = drawBox3D(0, -14, 130 + hExt, 320, 7, 8, {
+      top: '#e2dfda',
+      front: '#a9a59f',
+      left: '#c4c0ba',
+      right: '#8f8b85',
+      edge: '#5e5a55'
+    });
+    hitZones.handle = handlePts.map(p => project(p[0], p[1], p[2]));
+
+    // 2. Ребристая верхняя решётка динамика и корпуса (Y = 29.2)
+    const topY = 29.3;
+    for (let z = -108; z <= 38; z += 5.2) {
+      // Слева сплошные рёбра над динамиком, справа прерываются под шахту кассеты
+      const inPocketZ = (z > -48 && z < 34);
+      if (!inPocketZ) {
+        drawPoly3D([
+          [-160, topY, z],
+          [ 160, topY, z],
+          [ 160, topY, z + 2.2],
+          [-160, topY, z + 2.2]
+        ], '#2b180f');
+      } else {
+        drawPoly3D([
+          [-160, topY, z],
+          [  22, topY, z],
+          [  22, topY, z + 2.2],
+          [-160, topY, z + 2.2]
+        ], '#2b180f');
+        drawPoly3D([
+          [ 148, topY, z],
+          [ 160, topY, z],
+          [ 160, topY, z + 2.2],
+          [ 148, topY, z + 2.2]
+        ], '#2b180f');
+      }
+    }
+
+    // Круглый диффузор динамика под левой решёткой
+    const spkPts = [];
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      spkPts.push(project(-72 + Math.cos(a) * 58, topY + 0.1, -32 + Math.sin(a) * 58));
+    }
+    ctx.beginPath();
+    ctx.moveTo(spkPts[0].x, spkPts[0].y);
+    for (let i = 1; i < spkPts.length; i++) ctx.lineTo(spkPts[i].x, spkPts[i].y);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(20, 11, 7, 0.34)';
+    ctx.fill();
+
+    // Левый шильдик «NETWORK»
+    drawPoly3D([
+      [-136, topY + 0.4, -96],
+      [-114, topY + 0.4, -96],
+      [-114, topY + 0.4, -74],
+      [-136, topY + 0.4, -74]
+    ], '#dcd8d0', '#635c56', 0.8);
+    drawText3D('NETWORK', -125, topY + 0.6, -83, 4.3, '#24201e', 'center', true, 'top');
+
+    // Правая металлическая планка «ELEKTRONIKA - 302»
+    drawPoly3D([
+      [ 26, topY + 0.4, -76],
+      [146, topY + 0.4, -76],
+      [146, topY + 0.4, -63],
+      [ 26, topY + 0.4, -63]
+    ], '#dcd8d0', '#544e49', 0.9);
+    drawPoly3D([
+      [ 30, topY + 0.5, -73.5],
+      [142, topY + 0.5, -73.5],
+      [142, topY + 0.5, -65.5],
+      [ 30, topY + 0.5, -65.5]
+    ], '#221f1d');
+    drawText3D('ELEKTRONIKA - 302', 86, topY + 0.7, -69.5, 5.8, '#f0ece4', 'center', true, 'top');
+
+    // 3. Шахта кассетоприёмника (X: 28..144, Z: -45..31)
+    drawPoly3D([
+      [ 28, topY + 0.1, -45],
+      [144, topY + 0.1, -45],
+      [144, topY + 0.1,  31],
+      [ 28, topY + 0.1,  31]
+    ], '#171412', '#3a2419', 1.2);
+
+    // Магнитные головки и тонвал в нижней части шахты
+    drawBox3D(68, topY + 3, 22, 16, 6, 9, { top: '#9e9b95', front: '#6e6b66', left: '#827f7a', right: '#5e5b56' });
+    drawBox3D(96, topY + 3, 22, 18, 6, 10, { top: '#b5b2ac', front: '#7d7a74', left: '#94918b', right: '#66635e' });
+
+    // 4. Кассета МК-60 (внутри шахты или вылетает вперёд при извлечении)
+    const liftY = state.doorOpen * 10 + state.cassetteOut * 44;
+    const outZ = state.cassetteOut * 142;
+    drawCassette3D(86, topY + 5, -7, liftY, outZ, state.cassetteFlip);
+    hitZones.cassette = [
+      project(34, topY + 12 + liftY, -40 + outZ),
+      project(138, topY + 12 + liftY, -40 + outZ),
+      project(138, topY + 12 + liftY, 26 + outZ),
+      project(34, topY + 12 + liftY, 26 + outZ)
+    ];
+
+    // 5. Откидная крышка подкассетника на задних петлях (Z = -45)
+    const doorAngle = -state.doorOpen * 0.92;
+    const doorPivot = [86, topY + 2, -45];
+    // Рамка крышки
+    drawBox3D(86, topY + 4, -7, 118, 5, 78, {
+      top: '#c9c5be',
+      front: '#8a857e',
+      back: '#7a756e',
+      left: '#9e9992',
+      right: '#78736c',
+      edge: '#47433e'
+    }, doorAngle, doorPivot);
+
+    // Прозрачное стекло окна крышки (если крышка закрыта — видна кассета сквозь стекло)
+    if (state.doorOpen < 0.35) {
+      drawPoly3D([
+        [ 38, topY + 6.7, -36],
+        [134, topY + 6.7, -36],
+        [134, topY + 6.7,   9],
+        [ 38, topY + 6.7,   9]
+      ], 'rgba(210, 226, 238, 0.22)', '#6f6a63', 0.9);
+      drawText3D('CASSETTE TAPE   RECORDER', 86, topY + 6.8, 19, 5.2, '#2b2724', 'center', true, 'top');
+    }
+
+    // 6. Нижняя серебристая алюминиевая панель управления (Z: 44..114)
+    drawBox3D(0, topY + 0.8, 79, 326, 2.5, 68, {
+      top: '#d4d0c8',
+      front: '#948f88',
+      left: '#b0aba3',
+      right: '#8a857e',
+      edge: '#5e5852'
+    });
+
+    // Две объёмные ручки: VOLUME и TIMBRE
+    const volAngle = -Math.PI * 0.72 + audio.volume * Math.PI * 1.44;
+    const toneAngle = -Math.PI * 0.72 + audio.timbre * Math.PI * 1.44;
+    drawRotaryKnob3D(-122, topY + 2.2, 82, 16, 12, volAngle, 'VOLUME');
+    drawRotaryKnob3D(-72,  topY + 2.2, 82, 16, 12, toneAngle, 'TIMBRE');
+
+    // Стрелочный индикатор «RECORDING CONTROL»
+    drawBox3D(-16, topY + 2.2, 81, 46, 2.5, 25, {
+      top: '#6e6861',
+      front: '#4a4540',
+      left: '#5c5650',
+      right: '#45403b'
+    });
+    // Светящаяся шкала индикатора
+    drawPoly3D([
+      [-34, topY + 3.6, 72],
+      [  2, topY + 3.6, 72],
+      [  2, topY + 3.6, 90],
+      [-34, topY + 3.6, 90]
+    ], '#f5ebd1', '#2e2925', 0.9);
+    // Зелёная и красная зоны шкалы
+    drawPoly3D([
+      [-32, topY + 3.7, 77],
+      [-11, topY + 3.7, 77],
+      [-11, topY + 3.7, 84],
+      [-32, topY + 3.7, 84]
+    ], '#4d9e64');
+    drawPoly3D([
+      [-11, topY + 3.7, 77],
+      [  0, topY + 3.7, 77],
+      [  0, topY + 3.7, 84],
+      [-11, topY + 3.7, 84]
+    ], '#d9483b');
+
+    // Живая стрелка индикатора
+    const vu = audio.getVuLevel();
+    const needleX = -30 + Math.min(1, vu) * 29;
+    const n1 = project(-16, topY + 3.9, 89);
+    const n2 = project(needleX, topY + 3.9, 73);
+    ctx.beginPath();
+    ctx.moveTo(n1.x, n1.y);
+    ctx.lineTo(n2.x, n2.y);
+    ctx.strokeStyle = '#1f1b18';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    drawText3D('RECORDING  CONTROL', -16, topY + 2.4, 100, 4.8, '#4f4842', 'center', true, 'top');
+
+    // 7. Блок из 6 механических клавиш ЛПМ (X: 28..154, Z: 62..106)
+    const keyLabels = ['ЗАП', '<<', '>>', 'START', 'СТОП', 'ВЫБР'];
+    hitZones.keys = [];
+
+    for (let k = 0; k < 6; k++) {
+      const kx = 36 + k * 21.5;
+      const press = state.keyPress[k];
+      const tilt = press * 0.22;
+      const dropY = press * 3.8;
+
+      drawText3D(keyLabels[k], kx, topY + 2.3, 55, 4.6, k === 0 ? '#c9382b' : '#2d2824', 'center', true, 'top');
+
+      const kWorld = drawBox3D(kx, topY + 4.5 - dropY, 84, 19.2, 8.5, 38, {
+        top: '#dedad2',
+        front: '#9c978f',
+        left: '#b8b3ab',
+        right: '#858078',
+        edge: '#47423d'
+      }, tilt, [kx, topY + 4.5, 65]);
+
+      // Красная точка на клавише записи (0) и синяя на выбросе (5)
+      if (k === 0 || k === 5) {
+        const dotP = project(kx, topY + 9.1 - dropY, 94);
+        ctx.beginPath();
+        ctx.arc(dotP.x, dotP.y, Math.max(2.2, 3.2 * dotP.scale), 0, Math.PI * 2);
+        ctx.fillStyle = k === 0 ? '#d93829' : '#2979c9';
+        ctx.fill();
+      }
+
+      hitZones.keys.push([
+        project(kx - 10, topY + 9, 64),
+        project(kx + 10, topY + 9, 64),
+        project(kx + 10, topY + 9, 104),
+        project(kx - 10, topY + 9, 104)
+      ]);
+    }
+  }
+
+  // =========================================================================
+  // 3. ЛОГИКА УПРАВЛЕНИЯ, КНОПОК, ПЕРЕТАСКИВАНИЯ И ЗУМА
+  // =========================================================================
+  const btnPlay = document.getElementById('btn-play');
+  const btnDoor = document.getElementById('btn-door');
+  const btnEject = document.getElementById('btn-eject');
+  const btnFlip = document.getElementById('btn-flip');
+  const statusDot = document.getElementById('status-dot');
+  const statusSub = document.getElementById('status-sub');
+  const toastEl = document.getElementById('toast');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
+  }
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function syncUI() {
+    const isPlaying = audio.mode === 'PLAY';
+    btnPlay.innerHTML = isPlaying ? '&#9632; Стоп' : '&#9654; Пуск';
+    btnDoor.innerHTML = state.targetDoor > 0.5 ? '&#9167; Закрыть крышку' : '&#9167; Открыть крышку';
+    btnEject.innerHTML = state.targetCassetteOut > 0.5 ? '&#128252; Вставить кассету' : '&#128252; Вынуть кассету';
+    btnFlip.innerHTML = `&#8635; ${audio.side}`;
+
+    statusDot.classList.toggle('rec', audio.mode === 'REW' || audio.mode === 'FF');
+    const loc = state.targetCassetteOut > 0.5 ? 'В РУКАХ' : (state.targetDoor > 0.5 ? 'ОТКРЫТО' : 'ВНУТРИ');
+    const tStr = formatTime(audio.getCurrentTime());
+    statusSub.textContent = `СТОРОНА ${audio.side} • ${loc} • ${tStr}`;
+  }
+
+  function triggerPlayToggle() {
+    if (state.targetCassetteOut > 0.5) {
+      showToast('Сначала вставьте кассету в магнитофон');
+      audio.playMechanicalClick(400, 0.16, 0.02);
+      return;
+    }
+    if (audio.mode === 'PLAY') {
+      audio.stop(true);
+      state.activeKey = 4;
+    } else {
+      if (state.targetDoor > 0.5) state.targetDoor = 0;
+      audio.play();
+      state.activeKey = 3;
+    }
+    syncUI();
+  }
+
+  function triggerDoorToggle() {
+    if (state.targetCassetteOut > 0.5 && state.targetDoor > 0.5) {
+      showToast('Вставьте кассету перед закрытием крышки');
+      return;
+    }
+    if (audio.mode !== 'STOP') {
+      audio.stop(false);
+    }
+    state.targetDoor = state.targetDoor > 0.5 ? 0 : 1;
+    state.activeKey = 5;
+    audio.playMechanicalClick(680, 0.2, 0.03);
+    syncUI();
+  }
+
+  function triggerCassetteToggle() {
+    if (state.targetCassetteOut < 0.5) {
+      if (audio.mode !== 'STOP') audio.stop(false);
+      state.targetDoor = 1;
+      state.targetCassetteOut = 1;
+      audio.playMechanicalClick(920, 0.18, 0.024);
+      showToast('Кассета МК-60 вынута — можно перевернуть или записать MP3');
+    } else {
+      state.targetCassetteOut = 0;
+      audio.playMechanicalClick(780, 0.18, 0.024);
+      showToast(`Кассета вставлена (Сторона ${audio.side})`);
+    }
+    syncUI();
+  }
+
+  function triggerFlipSide() {
+    const wasPlaying = audio.mode === 'PLAY';
+    if (wasPlaying) audio.stop(false);
+    audio.side = audio.side === 'A' ? 'B' : 'A';
+    audio.playOffset = 0;
+    state.targetFlip = audio.side === 'A' ? 0 : Math.PI;
+    audio.playMechanicalClick(1100, 0.16, 0.02);
+    const tr = audio.tracks[audio.side];
+    showToast(`Сторона ${audio.side}: ${tr.title}`);
+    if (wasPlaying && state.targetCassetteOut < 0.5) audio.play();
+    syncUI();
+  }
+
+  // Привязка кнопок интерфейса
+  btnPlay.addEventListener('click', triggerPlayToggle);
+  btnDoor.addEventListener('click', triggerDoorToggle);
+  btnEject.addEventListener('click', triggerCassetteToggle);
+  btnFlip.addEventListener('click', triggerFlipSide);
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    state.yaw = -0.18;
+    state.pitch = 0.56;
+    state.zoom = 1.0;
+    audio.playMechanicalClick(1200, 0.12, 0.015);
+    showToast('Ракурс сброшен');
+  });
+
+  // Регулятор громкости (ползунок и кнопки +/- со щелчками)
+  const bottomVol = document.getElementById('bottom-vol');
+  const rngVol = document.getElementById('rng-vol');
+  const lblVol = document.getElementById('lbl-vol');
+  const rngTone = document.getElementById('rng-tone');
+  const lblTone = document.getElementById('lbl-tone');
+
+  function updateVolumeUI(val) {
+    const clamped = Math.max(0, Math.min(100, Math.round(val)));
+    bottomVol.value = clamped;
+    rngVol.value = clamped;
+    lblVol.textContent = `${clamped}%`;
+    audio.setVolume(clamped / 100);
+  }
+
+  bottomVol.addEventListener('input', e => updateVolumeUI(e.target.value));
+  rngVol.addEventListener('input', e => updateVolumeUI(e.target.value));
+  document.getElementById('vol-down').addEventListener('click', () => updateVolumeUI(Number(bottomVol.value) - 6));
+  document.getElementById('vol-up').addEventListener('click', () => updateVolumeUI(Number(bottomVol.value) + 6));
+
+  rngTone.addEventListener('input', e => {
+    const v = Number(e.target.value);
+    lblTone.textContent = `${v}%`;
+    audio.setTimbre(v / 100);
+  });
+
+  // Меню настроек и перемотки
+  const drawer = document.getElementById('drawer');
+  document.getElementById('btn-settings').addEventListener('click', () => {
+    drawer.classList.toggle('open');
+    audio.playMechanicalClick(1350, 0.12, 0.015);
+  });
+
+  document.getElementById('btn-rew').addEventListener('click', () => {
+    if (state.targetCassetteOut > 0.5) return showToast('Вставьте кассету');
+    audio.rewind(-1);
+    state.activeKey = 1;
+    showToast('Перемотка назад <<');
+    syncUI();
+  });
+
+  document.getElementById('btn-ff').addEventListener('click', () => {
+    if (state.targetCassetteOut > 0.5) return showToast('Вставьте кассету');
+    audio.rewind(1);
+    state.activeKey = 2;
+    showToast('Перемотка вперёд >>');
+    syncUI();
+  });
+
+  document.getElementById('btn-handle').addEventListener('click', () => {
+    state.targetHandle = state.targetHandle > 0.5 ? 0 : 1;
+    audio.playMechanicalClick(980, 0.16, 0.02);
+  });
+
+  // Загрузка MP3
+  const mp3Input = document.getElementById('mp3-input');
+  const openMp3Picker = () => mp3Input.click();
+  document.getElementById('btn-mp3').addEventListener('click', openMp3Picker);
+  document.getElementById('btn-load-side').addEventListener('click', openMp3Picker);
+
+  mp3Input.addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    showToast(`Распознавание MP3: ${file.name}...`);
+    const info = await audio.loadAudioFile(file);
+    showToast(`Записано на Сторону ${audio.side}: ${info.title}`);
+    syncUI();
+    mp3Input.value = '';
+  });
+
+  // Drag & Drop MP3 прямо на экран с магнитофоном
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('drop', async e => {
+    e.preventDefault();
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) {
+      const info = await audio.loadAudioFile(file);
+      showToast(`MP3 на Стороне ${audio.side}: ${info.title}`);
+      syncUI();
+    }
+  });
+
+  // Проверка попадания клика в 2D-полигон на экране
+  function pointInQuad(px, py, quad) {
+    if (!quad || quad.length < 4) return false;
+    let inside = false;
+    for (let i = 0, j = quad.length - 1; i < quad.length; j = i++) {
+      const xi = quad[i].x, yi = quad[i].y;
+      const xj = quad[j].x, yj = quad[j].y;
+      const intersect = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-6) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  // Вращение 3D-сцены мышью/пальцем, Pinch-to-Zoom и клики по деталям магнитофона
+  let dragging = false;
+  let moved = false;
+  let lastX = 0;
+  let lastY = 0;
+  let pinchDist = 0;
+
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true;
+    moved = false;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    if (Math.hypot(dx, dy) > 4) moved = true;
+    state.yaw += dx * 0.0075;
+    state.pitch = Math.max(0.08, Math.min(1.38, state.pitch + dy * 0.0065));
+    lastX = e.clientX;
+    lastY = e.clientY;
+  });
+
+  canvas.addEventListener('pointerup', e => {
+    dragging = false;
+    if (!moved) {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      // Клик по клавишам ЛПМ прямо на 3D-модели
+      if (hitZones.keys) {
+        for (let k = 0; k < hitZones.keys.length; k++) {
+          if (pointInQuad(x, y, hitZones.keys[k])) {
+            if (k === 0) showToast('Режим записи: выберите MP3-файл сверху');
+            if (k === 1) { audio.rewind(-1); state.activeKey = 1; }
+            if (k === 2) { audio.rewind(1); state.activeKey = 2; }
+            if (k === 3) triggerPlayToggle();
+            if (k === 4) { audio.stop(true); state.activeKey = 4; }
+            if (k === 5) triggerDoorToggle();
+            syncUI();
+            return;
+          }
+        }
+      }
+
+      // Клик по кассете МК-60 — вынуть или вставить обратно
+      if (pointInQuad(x, y, hitZones.cassette)) {
+        triggerCassetteToggle();
+        return;
+      }
+
+      // Клик по ручке переноски
+      if (pointInQuad(x, y, hitZones.handle)) {
+        state.targetHandle = state.targetHandle > 0.5 ? 0 : 1;
+        audio.playMechanicalClick(980, 0.16, 0.02);
+      }
+    }
+  });
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.zoom = Math.max(0.55, Math.min(2.1, state.zoom - e.deltaY * 0.0009));
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', e => {
+    if (e.touches.length === 2) {
+      const d = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      if (pinchDist > 0) {
+        state.zoom = Math.max(0.55, Math.min(2.1, state.zoom * (d / pinchDist)));
+      }
+      pinchDist = d;
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('touchend', () => { pinchDist = 0; });
+
+  // Адаптация DPR для чёткой картинки на Retina / 4K экранах
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Главный цикл анимации
+  let lastFrame = performance.now();
+  let uiTick = 0;
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    lastFrame = now;
+
+    // Плавная физика крышки, кассеты и ручки
+    state.doorOpen += (state.targetDoor - state.doorOpen) * Math.min(1, dt * 9);
+    state.cassetteOut += (state.targetCassetteOut - state.cassetteOut) * Math.min(1, dt * 8);
+    state.cassetteFlip += (state.targetFlip - state.cassetteFlip) * Math.min(1, dt * 10);
+    state.handleOut += (state.targetHandle - state.handleOut) * Math.min(1, dt * 9);
+
+    // Вращение катушек ленты
+    if (audio.mode === 'PLAY') state.reelAngle += dt * 2.4;
+    if (audio.mode === 'REW')  state.reelAngle -= dt * 9.5;
+    if (audio.mode === 'FF')   state.reelAngle += dt * 9.5;
+
+    // Анимация нажатия клавиш ЛПМ
+    for (let k = 0; k < 6; k++) {
+      const target = (state.activeKey === k && (audio.mode !== 'STOP' || k === 4 || k === 5)) ? 1 : 0;
+      state.keyPress[k] += (target - state.keyPress[k]) * Math.min(1, dt * 16);
+    }
+    if (state.activeKey === 4 || state.activeKey === 5) {
+      if (state.keyPress[state.activeKey] > 0.85) state.activeKey = -1;
+    }
+
+    render();
+
+    uiTick += dt;
+    if (uiTick > 0.25) {
+      uiTick = 0;
+      syncUI();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  syncUI();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
