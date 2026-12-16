@@ -52,7 +52,7 @@
     cursor: grabbing;
   }
 
-  /* Верхняя панель и переключатель инструментов */
+  /* Верхний блок: 1) Название, 2) Кнопки управления, 3) Музыкальные инструменты */
   .top-bar {
     position: fixed;
     top: max(8px, env(safe-area-inset-top));
@@ -65,20 +65,11 @@
     pointer-events: none;
   }
 
-  .top-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    min-width: 0;
-  }
-
   .brand-box {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     min-width: 0;
-    flex: 1;
     pointer-events: auto;
   }
 
@@ -108,7 +99,7 @@
   }
 
   .brand-title {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 800;
     letter-spacing: 0.02em;
     white-space: nowrap;
@@ -127,27 +118,24 @@
     margin-top: 1px;
   }
 
-  @media (max-width: 540px) {
-    .brand-box {
-      flex: 0 0 auto;
-      max-width: 92px;
-    }
-    .brand-sub {
-      display: none;
-    }
-  }
-
-  .top-actions {
+  /* Строка 2: кнопки управления */
+  .controls-strip {
     display: flex;
     align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
     pointer-events: auto;
+    padding-bottom: 1px;
+  }
+
+  .controls-strip::-webkit-scrollbar {
+    display: none;
   }
 
   .icon-pill {
     height: 30px;
-    padding: 0 8px;
+    padding: 0 9px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.16);
     background: #2b2723;
@@ -160,6 +148,7 @@
     gap: 4px;
     cursor: pointer;
     white-space: nowrap;
+    flex-shrink: 0;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
     transition: transform 0.14s, border-color 0.2s, background 0.2s;
   }
@@ -228,7 +217,7 @@
     stroke: none;
   }
 
-  /* Переключатель между 4 инструментами */
+  /* Строка 3: переключатель музыкальных инструментов */
   .switcher-bar {
     display: flex;
     align-items: center;
@@ -483,10 +472,10 @@
   /* Всплывающее меню параметров */
   .drawer {
     position: fixed;
-    top: 86px;
+    top: 112px;
     right: 10px;
     width: min(330px, calc(100vw - 20px));
-    max-height: calc(100vh - 220px);
+    max-height: calc(100vh - 245px);
     overflow-y: auto;
     background: #1d1a17;
     border: 1px solid var(--panel-border);
@@ -640,7 +629,7 @@
 
   .toast {
     position: fixed;
-    top: 86px;
+    top: 112px;
     left: 50%;
     transform: translateX(-50%) translateY(-10px);
     background: #221f1c;
@@ -679,36 +668,37 @@
 <div id="hotspots-layer"></div>
 
 <div class="top-bar">
-  <div class="top-row">
-    <div class="brand-box">
-      <span class="status-dot" id="status-dot"></span>
-      <div class="brand-text">
-        <div class="brand-title" id="brand-title">ЭЛЕКТРОНИКА-302</div>
-        <div class="brand-sub" id="status-sub">СТОРОНА A • В КАССЕТОПРИЁМНИКЕ • 00:00</div>
-      </div>
-    </div>
-    <div class="top-actions">
-      <button class="icon-pill offline-btn" id="btn-offline" title="Режим работы из кэша">
-        <span class="offline-dot"></span>
-        <span id="btn-offline-text">Офлайн</span>
-      </button>
-      <button class="icon-pill info-btn" id="btn-info" title="Когда нужен интернет и как работает кэш">i</button>
-      <button class="icon-pill rec-pill" id="btn-rec-top" title="Записать игру на кассету МК-60">
-        <svg class="ico fill" id="rec-top-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>
-        <span id="rec-top-text">ЗАП</span>
-      </button>
-      <button class="icon-pill mp3-btn" id="btn-mp3" title="Загрузить свой MP3">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-        <span>MP3</span>
-      </button>
-      <button class="icon-pill info-btn" id="btn-settings" title="Параметры, метроном и кабель">
-        <svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-      </button>
-      <button class="icon-pill" id="btn-reset" title="Общий вид 360°">360°</button>
+  <!-- Строка 1: название и статус -->
+  <div class="brand-box">
+    <span class="status-dot" id="status-dot"></span>
+    <div class="brand-text">
+      <div class="brand-title" id="brand-title">ЭЛЕКТРОНИКА-302</div>
+      <div class="brand-sub" id="status-sub">СТОРОНА A • В КАССЕТОПРИЁМНИКЕ • 00:00</div>
     </div>
   </div>
 
-  <!-- Переключатель между 4 моделями -->
+  <!-- Строка 2: кнопки управления -->
+  <div class="controls-strip" id="controls-strip">
+    <button class="icon-pill offline-btn" id="btn-offline" title="Режим работы из кэша">
+      <span class="offline-dot"></span>
+      <span id="btn-offline-text">Офлайн</span>
+    </button>
+    <button class="icon-pill info-btn" id="btn-info" title="Когда нужен интернет и как работает кэш">i</button>
+    <button class="icon-pill rec-pill" id="btn-rec-top" title="Записать игру на кассету МК-60">
+      <svg class="ico fill" id="rec-top-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>
+      <span id="rec-top-text">ЗАП</span>
+    </button>
+    <button class="icon-pill mp3-btn" id="btn-mp3" title="Загрузить свой MP3">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span>MP3</span>
+    </button>
+    <button class="icon-pill info-btn" id="btn-settings" title="Параметры, метроном и кабель">
+      <svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+    </button>
+    <button class="icon-pill" id="btn-reset" title="Общий вид 360°">360°</button>
+  </div>
+
+  <!-- Строка 3: музыкальные инструменты -->
   <div class="switcher-bar" id="switcher-bar">
     <button class="inst-tab active" data-inst="tape">Магнитофон 302</button>
     <button class="inst-tab" data-inst="guitar">Гитара Stairtone</button>
@@ -735,7 +725,7 @@
     <ul>
       <li>Убедитесь, что рядом с <code>index.html</code> в репозитории лежит файл <code>sw.js</code>, и откройте страницу по HTTPS, чтобы закэшировалась актуальная версия.</li>
       <li>Загрузите нужные аудиофайлы заранее через кнопку <b>MP3</b>.</li>
-      <li>Нажмите кнопку <b>«Офлайн»</b> в шапке для работы строго из кэша и при необходимости добавьте страницу «На экран „Домой“».</li>
+      <li>Нажмите кнопку <b>«Офлайн»</b> для работы строго из кэша и при необходимости добавьте страницу «На экран „Домой“».</li>
     </ul>
     <div class="info-meta" id="info-cache-status">Проверка статуса кэша...</div>
     <button type="button" class="btn primary" id="btn-info-ok">Понятно</button>
@@ -799,7 +789,6 @@
 <input type="file" id="mp3-input" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac">
 
 <div class="bottom-dock" id="bottom-dock">
-  <!-- Подсказка аккордов для гитары и рояля -->
   <div class="dock-row" id="dock-chords-row" style="display:none;">
     <div class="chord-bar" id="chord-bar">
       <button class="chord-pill active" data-chord="NONE">Аккорд: Выкл</button>
@@ -2397,7 +2386,7 @@
     const vh = window.innerHeight;
     const dockEl = document.getElementById('bottom-dock');
     const dockHeight = dockEl ? dockEl.offsetHeight : 145;
-    const minTop = 94;
+    const minTop = 108;
     const maxBottom = vh - dockHeight - 12;
 
     const cfg = INSTRUMENT_CONFIG[state.instrument];
