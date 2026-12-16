@@ -1,4 +1,4 @@
-const CACHE_NAME = 'studio-3d-offline-v3';
+const CACHE_NAME = 'studio-3d-offline-v4';
 const ASSETS = ['./', './index.html'];
 
 let strictOffline = false;
