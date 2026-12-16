@@ -129,13 +129,15 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     flex-shrink: 0;
     pointer-events: auto;
   }
 
   .icon-pill {
     height: 36px;
-    padding: 0 12px;
+    padding: 0 11px;
     border-radius: 999px;
     border: 1px solid var(--panel-border);
     background: var(--panel);
@@ -171,6 +173,26 @@
     border-color: var(--rec);
     color: #ffffff;
     box-shadow: 0 0 18px rgba(255, 59, 48, 0.55);
+  }
+
+  .icon-pill.offline-btn .offline-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #f59e0b;
+    display: inline-block;
+  }
+
+  .icon-pill.offline-btn.cached .offline-dot,
+  .icon-pill.offline-btn.strict-on .offline-dot {
+    background: #22c55e;
+    box-shadow: 0 0 7px #22c55e;
+  }
+
+  .icon-pill.offline-btn.strict-on {
+    border-color: rgba(34, 197, 94, 0.65);
+    background: rgba(34, 197, 94, 0.16);
+    color: #bbf7d0;
   }
 
   .icon-pill svg {
@@ -441,10 +463,10 @@
   /* Всплывающее меню параметров */
   .drawer {
     position: fixed;
-    top: 96px;
+    top: 104px;
     right: 12px;
     width: min(330px, calc(100vw - 24px));
-    max-height: calc(100vh - 235px);
+    max-height: calc(100vh - 245px);
     overflow-y: auto;
     background: rgba(24, 21, 18, 0.96);
     border: 1px solid var(--panel-border);
@@ -516,9 +538,90 @@
     text-transform: uppercase;
   }
 
+  /* Модальное окно «i» об офлайн-режиме и кэше */
+  .info-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+
+  .info-backdrop.open {
+    display: flex;
+  }
+
+  .info-card {
+    width: 100%;
+    max-width: 430px;
+    max-height: 82dvh;
+    overflow-y: auto;
+    background: #1b1815;
+    border: 1px solid var(--panel-border);
+    border-radius: 22px;
+    padding: 18px;
+    color: var(--text);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .info-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .info-head h3 {
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .info-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--panel-border);
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text);
+    font-size: 15px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .info-card p, .info-card li {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #dcd4cb;
+  }
+
+  .info-card ul {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .info-meta {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
   .toast {
     position: fixed;
-    top: 96px;
+    top: 104px;
     left: 50%;
     transform: translateX(-50%) translateY(-10px);
     background: rgba(22, 20, 18, 0.94);
@@ -566,6 +669,11 @@
       </div>
     </div>
     <div class="top-actions">
+      <button class="icon-pill offline-btn" id="btn-offline" title="Режим работы из кэша">
+        <span class="offline-dot"></span>
+        <span id="btn-offline-text">Офлайн</span>
+      </button>
+      <button class="icon-pill" id="btn-info" title="Когда нужен интернет и как работает кэш">i</button>
       <button class="icon-pill rec-pill" id="btn-rec-top" title="Записать игру на кассету МК-60">● ЗАП</button>
       <button class="icon-pill mp3-btn" id="btn-mp3" title="Загрузить свой MP3">
         <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
@@ -584,6 +692,31 @@
     <button class="inst-tab" data-inst="guitar">Гитара Stairtone</button>
     <button class="inst-tab" data-inst="marshall">Колонка Marshall</button>
     <button class="inst-tab" data-inst="piano">Рояль Yamaha</button>
+  </div>
+</div>
+
+<!-- Информация «i» об офлайн-режиме и кэше -->
+<div class="info-backdrop" id="info-modal">
+  <div class="info-card">
+    <div class="info-head">
+      <h3>Офлайн-режим и кэш</h3>
+      <button type="button" class="info-close" id="btn-info-close" aria-label="Закрыть">✕</button>
+    </div>
+    <p>3D-сцена, синтез звука и запись на кассету МК-60 работают локально в браузере, а оболочка страницы кэшируется через <b>Service Worker (sw.js)</b>. Режим «Для чтения» браузера здесь не используется — он предназначен только для текстовых статей.</p>
+    <p><b>В каких случаях требуется интернет:</b></p>
+    <ul>
+      <li>Первая загрузка приложения или обновление версии после изменения кэша в <code>sw.js</code>.</li>
+      <li>Выбор и загрузка новых локальных MP3/аудиофайлов из облака или сети.</li>
+      <li>Открытие страницы в режиме «Частный доступ / Инкогнито» или после очистки кэша в браузере/iOS.</li>
+    </ul>
+    <p><b>Как сделать, чтобы работало без интернета с последнего кэша:</b></p>
+    <ul>
+      <li>Убедитесь, что рядом с <code>index.html</code> в репозитории лежит файл <code>sw.js</code>, и откройте страницу по HTTPS, чтобы закэшировалась актуальная версия.</li>
+      <li>Загрузите нужные аудиофайлы заранее через кнопку <b>MP3</b>.</li>
+      <li>Нажмите кнопку <b>«Офлайн»</b> в шапке для работы строго из кэша и при необходимости добавьте страницу «На экран „Домой“».</li>
+    </ul>
+    <div class="info-meta" id="info-cache-status">Проверка статуса кэша...</div>
+    <button type="button" class="btn primary" id="btn-info-ok">Понятно</button>
   </div>
 </div>
 
@@ -752,7 +885,6 @@
       this.analyser = null;
       this.freqData = null;
 
-      // Шина записи на кассету МК-60 (MediaStreamDestination + MediaRecorder + PCM fallback)
       this.recDest = null;
       this.mediaRecorder = null;
       this.recChunks = [];
@@ -790,7 +922,6 @@
       this.vuLevel = 0;
       this.sustain = true;
 
-      // Метроном
       this.metronomeOn = false;
       this.bpm = 110;
       this.metroTimer = null;
@@ -855,7 +986,6 @@
       this.playMechanicalClick(1400, 0.16, 0.02);
     }
 
-    // Запись игры пользователя (с гитары Stairtone или рояля Yamaha) на кассету МК-60
     startTapeRecording(onSaved) {
       this.ensureContext();
       if (this.isRecording) return;
@@ -909,7 +1039,6 @@
       }
     }
 
-    // Метроном (BPM)
     toggleMetronome(forceState = null) {
       this.ensureContext();
       this.metronomeOn = forceState !== null ? forceState : !this.metronomeOn;
@@ -1009,7 +1138,6 @@
       }
     }
 
-    // Щипок струны гитары Stairtone (поддержка перегруза Overdrive при подключении в Marshall)
     pluckGuitarString(freq) {
       this.ensureContext();
       const now = this.ctx.currentTime;
@@ -1042,7 +1170,6 @@
       osc2.stop(now + 2.25);
     }
 
-    // Нажатие клавиши концертного рояля Yamaha
     playPianoNote(freq) {
       this.ensureContext();
       const now = this.ctx.currentTime;
@@ -1339,11 +1466,11 @@
   // =========================================================================
   const CHORD_MAPS = {
     NONE: { guitar: [], piano: [] },
-    Am:   { guitar: [{ s: 1, f: 2 }, { s: 2, f: 2 }, { s: 4, f: 1 }], piano: [5, 7, 9] },   // A - C - E
-    C:    { guitar: [{ s: 1, f: 3 }, { s: 2, f: 2 }, { s: 4, f: 1 }], piano: [0, 2, 4] },   // C - E - G
-    G:    { guitar: [{ s: 0, f: 3 }, { s: 1, f: 2 }, { s: 5, f: 3 }], piano: [4, 6, 8] },   // G - B - D
-    Em:   { guitar: [{ s: 1, f: 2 }, { s: 2, f: 2 }],                 piano: [2, 4, 6] },   // E - G - B
-    Dm:   { guitar: [{ s: 3, f: 2 }, { s: 4, f: 3 }, { s: 5, f: 1 }], piano: [1, 3, 5] }    // D - F - A
+    Am:   { guitar: [{ s: 1, f: 2 }, { s: 2, f: 2 }, { s: 4, f: 1 }], piano: [5, 7, 9] },
+    C:    { guitar: [{ s: 1, f: 3 }, { s: 2, f: 2 }, { s: 4, f: 1 }], piano: [0, 2, 4] },
+    G:    { guitar: [{ s: 0, f: 3 }, { s: 1, f: 2 }, { s: 5, f: 3 }], piano: [4, 6, 8] },
+    Em:   { guitar: [{ s: 1, f: 2 }, { s: 2, f: 2 }],                 piano: [2, 4, 6] },
+    Dm:   { guitar: [{ s: 3, f: 2 }, { s: 4, f: 3 }, { s: 5, f: 1 }], piano: [1, 3, 5] }
   };
 
   // =========================================================================
@@ -1436,7 +1563,6 @@
     pianoDemoKey: -1
   };
 
-  // Шейдеры WebGL
   const VS_SRC = `
     attribute vec3 aPos;
     attribute vec3 aNorm;
@@ -1612,7 +1738,6 @@
     return { tex, canvas: c, ctx: g };
   }
 
-  // Текстуры для Электроники-302
   const topGrillTex = createCanvasTexture(1024, 512, (g, w, h) => {
     g.fillStyle = '#5a3623';
     g.fillRect(0, 0, w, h);
@@ -1734,7 +1859,6 @@
     g.fillText('CASSETTE TAPE   RECORDER', w * 0.5, h - 34);
   }).tex;
 
-  // Текстуры для Гитары Stairtone
   const guitarRosetteTex = createCanvasTexture(512, 512, (g, w, h) => {
     g.fillStyle = '#141416'; g.fillRect(0, 0, w, h);
     const cx = w * 0.5, cy = h * 0.5;
@@ -1757,7 +1881,6 @@
     g.fillText('Stairtone', w * 0.5, 76);
   }).tex;
 
-  // Текстуры для Колонки Marshall
   const marshallGrillTex = createCanvasTexture(1024, 512, (g, w, h) => {
     g.fillStyle = '#1b1918'; g.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 6) {
@@ -1787,9 +1910,10 @@
       g.strokeStyle = '#2c2214'; g.lineWidth = 3;
       for (let t = 0; t <= 10; t++) {
         const a = -Math.PI * 0.78 + (t / 10) * Math.PI * 1.56;
+        const r1 = 44, r2 = t % 5 === 0 ? 56 : 50;
         g.beginPath();
-        g.moveTo(cx + Math.sin(a) * 44, 128 - Math.cos(a) * 44);
-        g.lineTo(cx + Math.sin(a) * 56, 128 - Math.cos(a) * 56);
+        g.moveTo(cx + Math.sin(a) * r1, 128 - Math.cos(a) * r1);
+        g.lineTo(cx + Math.sin(a) * r2, 128 - Math.cos(a) * r2);
         g.stroke();
       }
       g.fillStyle = '#241b0e'; g.font = 'bold 16px sans-serif'; g.textAlign = 'center';
@@ -1838,7 +1962,6 @@
     gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
   }
 
-  // Отрисовка 3D-кабеля 6.3 мм между точками (сегментированная дуга)
   function drawInstrumentCable3D(I, points) {
     for (let i = 0; i < points.length - 1; i++) {
       const p0 = points[i], p1 = points[i + 1];
@@ -2007,7 +2130,6 @@
 
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, 0, 0.22, 1.68), 0.26, 0.024, 0.022), [0.94, 0.92, 0.88, 1], null, 0.3);
 
-    // Подсветка аппликатуры выбранного аккорда на ладах гитары
     const chordInfo = CHORD_MAPS[state.activeChord] || CHORD_MAPS.NONE;
     chordInfo.guitar.forEach(dot => {
       const sx = -0.105 + dot.s * 0.042;
@@ -2025,7 +2147,6 @@
       }
     }
 
-    // Гнездо 6.3 мм на обечайке справа снизу + виртуальный джек с кабелем к Marshall
     const jackPlugged = audio.cableConnected;
     const jackShift = jackPlugged ? 0.0 : 0.14;
     let jm = Mat4.rotateZ(Mat4.translate(I, 0.48 + jackShift, 0.0, -1.36), -Math.PI * 0.5);
@@ -2089,7 +2210,6 @@
       });
     });
 
-    // Вход INPUT 6.3 мм слева: если кабель подключён — вставлен латунный джек и шнур от гитары Stairtone
     drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, -0.68, 0.76, -0.06), 0.11, 0.02, 0.11), [0.22, 0.20, 0.18, 1], null, 0.6);
     if (audio.cableConnected) {
       drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, -0.68, 0.85, -0.06), 0.065, 0.16, 0.065), [0.86, 0.73, 0.44, 1], null, 0.9);
@@ -2102,12 +2222,10 @@
       ]);
     }
 
-    // Мини-тумблер Overdrive + светодиод
     const odMat = Mat4.rotateX(Mat4.translate(I, 0.52, 0.81, -0.06), audio.overdrive ? 0.35 : -0.35);
     drawMesh(cylMesh, Mat4.scale(odMat, 0.036, 0.13, 0.036), [0.88, 0.76, 0.50, 1], null, 0.9);
     drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, 0.52, 0.76, 0.06), 0.035, 0.015, 0.035), audio.overdrive ? [0.90, 1.0, 0.17, 1] : [0.2, 0.2, 0.15, 1], null, 0.2);
 
-    // Тумблер POWER справа
     const swMat = Mat4.rotateX(Mat4.translate(I, 0.74, 0.82, -0.06), state.marshallPower ? 0.35 : -0.35);
     drawMesh(cylMesh, Mat4.scale(swMat, 0.045, 0.16, 0.045), [0.88, 0.76, 0.50, 1], null, 0.9);
     drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, 0.74, 0.76, 0.06), 0.04, 0.015, 0.04), state.marshallPower ? [1.0, 0.18, 0.12, 1] : [0.25, 0.1, 0.1, 1], null, 0.2);
@@ -2186,7 +2304,7 @@
   }
 
   // =========================================================================
-  // 6. МАРКЕРЫ (+) И ГЛАВНЫЙ ЦИКЛ РЕНДЕРА
+  // 6. МАРКЕРЫ (+), ОФЛАЙН-КЭШ / СПРАВКА И ГЛАВНЫЙ ЦИКЛ РЕНДЕРА
   // =========================================================================
   const hotspotsLayer = document.getElementById('hotspots-layer');
   let hotspotEls = {};
@@ -2245,7 +2363,7 @@
     const vh = window.innerHeight;
     const dockEl = document.getElementById('bottom-dock');
     const dockHeight = dockEl ? dockEl.offsetHeight : 145;
-    const minTop = 94;
+    const minTop = 102;
     const maxBottom = vh - dockHeight - 12;
 
     const cfg = INSTRUMENT_CONFIG[state.instrument];
@@ -2337,6 +2455,61 @@
     return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   }
 
+  // Офлайн-кэш и информационное окно «i»
+  const btnOffline = document.getElementById('btn-offline');
+  const btnOfflineText = document.getElementById('btn-offline-text');
+  const btnInfo = document.getElementById('btn-info');
+  const infoModal = document.getElementById('info-modal');
+  const btnInfoClose = document.getElementById('btn-info-close');
+  const btnInfoOk = document.getElementById('btn-info-ok');
+  const infoCacheStatus = document.getElementById('info-cache-status');
+
+  let strictOffline = localStorage.getItem('studio_strict_offline') === '1';
+  let swRegistered = false;
+
+  async function refreshOfflineState() {
+    let cacheCount = 0;
+    if ('caches' in window) {
+      try { cacheCount = (await caches.keys()).length; } catch (_) {}
+    }
+    btnOffline.classList.toggle('cached', swRegistered || cacheCount > 0);
+    btnOffline.classList.toggle('strict-on', strictOffline);
+    btnOfflineText.textContent = strictOffline ? 'Офлайн: кэш' : 'Офлайн';
+    if (infoCacheStatus) {
+      infoCacheStatus.textContent =
+        `Service Worker: ${swRegistered ? 'активен' : 'не активен'} • Кэшей: ${cacheCount} • Работа строго из кэша: ${strictOffline ? 'включена' : 'выключена'}`;
+    }
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => { swRegistered = Boolean(reg); refreshOfflineState(); })
+        .catch(() => refreshOfflineState());
+    });
+  }
+
+  btnOffline.addEventListener('click', async () => {
+    strictOffline = !strictOffline;
+    localStorage.setItem('studio_strict_offline', strictOffline ? '1' : '0');
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({ type: 'SET_STRICT_OFFLINE', enabled: strictOffline });
+    }
+    await refreshOfflineState();
+    showToast(strictOffline ? 'Включён режим работы из кэша' : 'Обычный режим кэша и сети');
+  });
+
+  btnInfo.addEventListener('click', async () => {
+    await refreshOfflineState();
+    infoModal.classList.add('open');
+  });
+
+  btnInfoClose.addEventListener('click', () => infoModal.classList.remove('open'));
+  btnInfoOk.addEventListener('click', () => infoModal.classList.remove('open'));
+  infoModal.addEventListener('click', e => {
+    if (e.target === infoModal) infoModal.classList.remove('open');
+  });
+
   function toggleRecording() {
     if (!audio.isRecording) {
       if (state.targetCassetteOut > 0.5) {
@@ -2358,7 +2531,6 @@
   btnRecTop.addEventListener('click', toggleRecording);
 
   function switchInstrument(instKey) {
-    // Не останавливаем запись при переходе к гитаре/роялю, чтобы можно было записать партию на кассету!
     if (audio.mode === 'PLAY' && !audio.isRecording) audio.stop(false);
     state.instrument = instKey;
     document.querySelectorAll('.inst-tab').forEach(b => {
@@ -2520,7 +2692,6 @@
     syncUI();
   });
 
-  // Выбор аккордов Am, C, G, Em, Dm
   document.querySelectorAll('.chord-pill').forEach(btn => {
     btn.addEventListener('click', () => {
       state.activeChord = btn.dataset.chord;
@@ -2535,7 +2706,6 @@
 
   document.getElementById('btn-reset').addEventListener('click', () => applyPreset('overview'));
 
-  // Громкость, тембр, басы, BPM и масштаб
   const bottomVol = document.getElementById('bottom-vol');
   const rngVol = document.getElementById('rng-vol');
   const lblVol = document.getElementById('lbl-vol');
@@ -2905,6 +3075,7 @@
 
   rebuildHotspots();
   applyPreset('overview');
+  refreshOfflineState();
   syncUI();
   requestAnimationFrame(loop);
 })();
