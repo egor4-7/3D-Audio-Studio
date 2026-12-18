@@ -1,64 +1,33 @@
-const CACHE_NAME = 'studio-3d-offline-v4';
-const ASSETS = ['./', './index.html'];
+const V = 'studio-v1';
+const CORE = [
+  './', './index.html', './studio-base.html', './studio-vinyl-block.js', './studio-addon.js',
+  './resized-418782E9-EC32-45FE-852D-98AE65F46D33%202.jpg',
+  './assets/bg/IMG_7433.jpeg', './assets/bg/IMG_7434.jpeg', './assets/bg/IMG_7435.jpeg', './assets/bg/IMG_7436.jpeg'
+];
+let strict = false;
 
-let strictOffline = false;
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
-  self.skipWaiting();
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SET_STRICT_OFFLINE') {
-    strictOffline = Boolean(event.data.enabled);
-  }
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'SET_STRICT_OFFLINE') strict = !!e.data.enabled;
 });
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-
-  if (strictOffline) {
-    event.respondWith(
-      caches.match(event.request).then((cached) => {
-        if (cached) return cached;
-        return new Response('Офлайн-режим: ресурс отсутствует в кэше', {
-          status: 503,
-          statusText: 'Service Unavailable'
-        });
-      })
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        if (
-          response &&
-          response.status === 200 &&
-          response.type === 'basic'
-        ) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
-      });
-    })
-  );
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  e.respondWith((async () => {
+    const c = await caches.open(V);
+    const hit = await c.match(r, { ignoreSearch: true });
+    if (strict && hit) return hit;
+    try {
+      const res = await fetch(r);
+      if (res.status === 200) c.put(r, res.clone()).catch(() => {});
+      return res;
+    } catch (_) {
+      return hit || (r.mode === 'navigate' ? await c.match('./index.html') : Response.error());
+    }
+  })());
 });
