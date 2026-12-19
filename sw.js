@@ -1,4 +1,4 @@
-const V = 'studio-v3';
+const V = 'studio-v4';
 const META = 'studio-meta';
 const CORE = ['./', './index.html', './studio-base.html', './studio-style.css', './studio-features.js', './studio-vinyl.js', './assets/bg/IMG_7433.jpeg', './assets/bg/IMG_7434.jpeg', './assets/bg/IMG_7435.jpeg', './assets/bg/IMG_7436.jpeg', './resized-418782E9-EC32-45FE-852D-98AE65F46D33%202.jpg'];
 
