@@ -140,24 +140,24 @@
   .hotspot.active .hotspot-btn { background: #ffffff; border-color: #ffffff; }
 
   .bottom-dock { position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 25; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
-  .dock-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; width: 100%; max-width: 480px; pointer-events: auto; }
+  .dock-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; width: 100%; max-width: 480px; pointer-events: auto; }
 
-  .btn { height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: #2b2723; color: var(--text); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); transition: transform 0.14s, background 0.2s, box-shadow 0.2s, border-color 0.2s; }
+  .btn { height: 36px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: #2b2723; color: var(--text); font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); transition: transform 0.14s, background 0.2s, box-shadow 0.2s, border-color 0.2s; flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .btn:active { transform: scale(0.96); }
-  .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); box-shadow: 0 6px 20px rgba(229, 255, 43, 0.28); min-width: 104px; }
+  .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); box-shadow: 0 6px 20px rgba(229, 255, 43, 0.28); }
   .btn.active-toggle { border-color: var(--accent); color: var(--accent-text); background: var(--accent); }
-  .btn.compact { height: 32px; padding: 0 11px; font-size: 11.5px; }
-  .btn.side-btn { background: #38332c; color: var(--accent); border-color: rgba(229, 255, 43, 0.35); min-width: 48px; }
+  .btn.compact { height: 32px; padding: 0 10px; font-size: 11px; }
+  .btn.side-btn { background: #38332c; color: var(--accent); border-color: rgba(229, 255, 43, 0.35); flex: 0 0 48px; }
 
-  .chord-bar { display: flex; align-items: center; gap: 4px; background: #24201c; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 999px; padding: 3px 5px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
-  .chord-pill { height: 24px; padding: 0 8px; border-radius: 999px; border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 800; cursor: pointer; transition: all 0.15s; }
+  .chord-bar { display: flex; align-items: center; gap: 3px; background: #24201c; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 999px; padding: 3px 5px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); width: 100%; justify-content: space-between; }
+  .chord-pill { height: 24px; padding: 0 6px; border-radius: 999px; border: none; background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 800; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
   .chord-pill.active { background: var(--accent); color: var(--accent-text); }
 
-  .slider-pill { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.15); background: #26221e; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); flex: 1; max-width: 235px; }
-  .slider-pill span.tag { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.05em; }
-  .slider-pill button { background: #38332d; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 50%; color: var(--text); font-size: 14px; font-weight: 700; width: 20px; height: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  .slider-pill input[type="range"] { -webkit-appearance: none; appearance: none; flex: 1; height: 4px; background: rgba(255, 255, 255, 0.22); border-radius: 999px; outline: none; }
-  .slider-pill input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(229, 255, 43, 0.6); cursor: pointer; }
+  .slider-pill { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.15); background: #26221e; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); flex: 1 1 0; min-width: 0; }
+  .slider-pill span.tag { font-size: 9.5px; font-weight: 800; color: var(--muted); letter-spacing: 0.04em; }
+  .slider-pill button { background: #38332d; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 50%; color: var(--text); font-size: 13px; font-weight: 700; width: 18px; height: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .slider-pill input[type="range"] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 4px; background: rgba(255, 255, 255, 0.22); border-radius: 999px; outline: none; }
+  .slider-pill input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(229, 255, 43, 0.6); cursor: pointer; }
 
   .drawer { position: fixed; top: 106px; right: 10px; width: min(340px, calc(100vw - 20px)); max-height: calc(100vh - 235px); overflow-y: auto; background: #1d1a17; border: 1px solid var(--panel-border); border-radius: 18px; padding: 14px; z-index: 35; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72); display: none; flex-direction: column; gap: 10px; }
   .drawer.open { display: flex; }
@@ -296,21 +296,17 @@
   </div>
   <div class="drawer-actions">
     <button class="btn compact" id="btn-metro-toggle">
-      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2h5"/></svg>
       <span id="btn-metro-label">Метроном: ВЫКЛ</span>
     </button>
     <button class="btn compact" id="btn-cable-toggle">
-      <svg class="ico" viewBox="0 0 24 24"><path d="M12 22v-5M9 7V2M15 7V2M6 12h12M7 7h10v2a5 5 0 01-10 0V7z"/></svg>
       <span id="btn-cable-label">Кабель 6.3: ВЫКЛ</span>
     </button>
   </div>
   <div class="drawer-actions">
     <button class="btn compact" id="btn-od-toggle">
-      <svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
       <span id="btn-od-label">Overdrive: ВЫКЛ</span>
     </button>
     <button class="btn compact" id="btn-load-side">
-      <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
       <span>Загрузить MP3</span>
     </button>
   </div>
@@ -323,15 +319,11 @@
   <div class="faq-box">
     <details>
       <summary>Как играть на рояле с клавиатуры ПК?</summary>
-      <p>Нажимайте клавиши A–L и Z–V (подходит и русская раскладка). Space удерживает педаль сустейна.</p>
+      <p>Нажимайте A–L и Z–V (подходит и русская раскладка). Space удерживает педаль сустейна.</p>
     </details>
     <details>
       <summary>Как подключить гитару к Marshall с перегрузом?</summary>
-      <p>В разделе «Гитара Stairtone» нажмите «Кабель 6.3 мм», затем включите «Overdrive» — щипок струн пойдёт через цепь перегруза.</p>
-    </details>
-    <details>
-      <summary>Работает ли предпросмотр без MP3?</summary>
-      <p>Да — при нажатии «Пуск» без загруженного файла автоматически запускается встроенный синтезатор.</p>
+      <p>В разделе «Гитара Stairtone» нажмите «Кабель 6.3 мм», затем включите «Overdrive».</p>
     </details>
   </div>
 
@@ -348,7 +340,7 @@
 <div class="bottom-dock" id="bottom-dock">
   <div class="dock-row" id="dock-chords-row" style="display:none;">
     <div class="chord-bar" id="chord-bar">
-      <button class="chord-pill active" data-chord="NONE">Аккорд: Выкл</button>
+      <button class="chord-pill active" data-chord="NONE">Выкл</button>
       <button class="chord-pill" data-chord="Am">Am</button>
       <button class="chord-pill" data-chord="C">C</button>
       <button class="chord-pill" data-chord="G">G</button>
@@ -356,26 +348,32 @@
       <button class="chord-pill" data-chord="Dm">Dm</button>
     </div>
   </div>
+
+  <!-- Ряд 1: строго 3 кнопки -->
   <div class="dock-row" id="dock-main-row">
     <button class="btn primary" id="btn-play">
       <svg class="ico fill" id="btn-play-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
       <span id="btn-play-label">Пуск</span>
     </button>
     <button class="btn" id="btn-secondary">
-      <svg class="ico" id="btn-sec-ico" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>
-      <span id="btn-sec-label">Открыть крышку</span>
+      <span id="btn-sec-label">Крышка</span>
+    </button>
+    <button class="btn" id="btn-tertiary">
+      <span id="btn-ter-label">Тонарм</span>
     </button>
   </div>
+
+  <!-- Ряд 2: 2 кнопки (доп. действие + ракурс/сторона) -->
   <div class="dock-row" id="dock-sub-row">
-    <button class="btn compact" id="btn-tertiary">
-      <svg class="ico" id="btn-ter-ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/></svg>
-      <span id="btn-ter-label">Вынуть кассету</span>
+    <button class="btn compact" id="btn-piano-cam" style="display:none;">
+      <span id="btn-piano-cam-label">Игра сверху</span>
     </button>
-    <button class="btn compact side-btn" id="btn-quaternary">
-      <svg class="ico" viewBox="0 0 24 24"><path d="M21.5 2v6h-6M2.5 22v-6h6"/><path d="M2 11.5a10 10 0 0118.8-4.3L21.5 8M22 12.5a10 10 0 01-18.8 4.2L2.5 16"/></svg>
+    <button class="btn compact side-btn" id="btn-quaternary" style="display:none;">
       <span id="btn-quat-label">A</span>
     </button>
   </div>
+
+  <!-- Ряд 3: слайдеры VOL и ZOOM -->
   <div class="dock-row">
     <div class="slider-pill" title="Громкость со щелчками">
       <span class="tag">VOL</span>
@@ -436,9 +434,6 @@
       this.isRecording = false; this.recStartedAt = 0;
       this.volume = 0.75; this.timbre = 0.65; this.bass = 0.60;
       this.overdrive = false; this.cableConnected = false;
-      this.lastClickStep = Math.round(this.volume * 24);
-      this.lastToneStep = Math.round(this.timbre * 24);
-      this.lastBassStep = Math.round(this.bass * 24);
       this.mode = 'STOP'; this.side = 'A';
       this.tracks = {
         A: { title: 'Мелодия маяка', artist: 'МК-60 • Сторона A', buffer: null, url: null, duration: 48 },
@@ -478,7 +473,7 @@
     setCableConnected(enabled) { this.ensureContext(); this.cableConnected = enabled; this.syncAmpCurve(); this.playMechanicalClick(1120, 0.2, 0.022); }
     startTapeRecording(onSaved) {
       this.ensureContext(); if (this.isRecording) return;
-      if (!this.recDest || typeof MediaRecorder === 'undefined') { showToast('Запись дубля активирована'); this.isRecording = true; this.recStartedAt = performance.now(); return; }
+      if (!this.recDest || typeof MediaRecorder === 'undefined') { this.isRecording = true; this.recStartedAt = performance.now(); return; }
       try {
         this.recChunks = []; this.mediaRecorder = new MediaRecorder(this.recDest.stream);
         this.mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) this.recChunks.push(e.data); };
@@ -521,38 +516,27 @@
         osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + dur + 0.005);
       } catch (_) {}
     }
-    setVolume(v, silent = false) {
+    setVolume(v) {
       this.volume = Math.max(0, Math.min(1, v));
       if (this.masterGain && this.ctx) this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.015);
       this.htmlAudio.volume = this.volume;
-      const step = Math.round(this.volume * 24);
-      if (!silent && step !== this.lastClickStep) { this.lastClickStep = step; this.playMechanicalClick(1550 + step * 22, 0.13, 0.014); }
     }
-    setTimbre(t, silent = false) {
+    setTimbre(t) {
       this.timbre = Math.max(0, Math.min(1, t));
       if (this.toneFilter && this.ctx) this.toneFilter.frequency.setTargetAtTime(1100 + Math.pow(this.timbre, 1.5) * 15000, this.ctx.currentTime, 0.02);
-      const step = Math.round(this.timbre * 24);
-      if (!silent && step !== this.lastToneStep) { this.lastToneStep = step; this.playMechanicalClick(1320 + step * 18, 0.11, 0.014); }
     }
-    setBass(b, silent = false) {
+    setBass(b) {
       this.bass = Math.max(0, Math.min(1, b));
       if (this.bassFilter && this.ctx) this.bassFilter.gain.setTargetAtTime((this.bass - 0.5) * 20, this.ctx.currentTime, 0.02);
-      const step = Math.round(this.bass * 24);
-      if (!silent && step !== this.lastBassStep) { this.lastBassStep = step; this.playMechanicalClick(1180 + step * 16, 0.11, 0.014); }
     }
     pluckGuitarString(freq) {
       this.ensureContext(); const now = this.ctx.currentTime;
       const osc1 = this.ctx.createOscillator(), osc2 = this.ctx.createOscillator(), bf = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
       osc1.type = 'sawtooth'; osc1.frequency.setValueAtTime(freq, now); osc2.type = 'triangle'; osc2.frequency.setValueAtTime(freq * 2.002, now);
-      bf.type = 'lowpass';
-      bf.frequency.setValueAtTime(this.overdrive ? 5200 : (this.cableConnected ? 4100 : 3200), now);
-      bf.frequency.exponentialRampToValueAtTime(420, now + 1.9);
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(this.overdrive ? 0.44 : (this.cableConnected ? 0.36 : 0.32), now + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0008, now + 2.2);
+      bf.type = 'lowpass'; bf.frequency.setValueAtTime(this.overdrive ? 5200 : (this.cableConnected ? 4100 : 3200), now); bf.frequency.exponentialRampToValueAtTime(420, now + 1.9);
+      g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(this.overdrive ? 0.44 : 0.34, now + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, now + 2.2);
       osc1.connect(bf); osc2.connect(bf); bf.connect(g);
-      const useAmp = this.cableConnected || this.overdrive;
-      g.connect(useAmp ? this.overdriveNode : this.bassFilter);
+      g.connect((this.cableConnected || this.overdrive) ? this.overdriveNode : this.bassFilter);
       osc1.start(now); osc2.start(now); osc1.stop(now + 2.25); osc2.stop(now + 2.25);
     }
     playPianoNote(freq) {
@@ -567,11 +551,7 @@
     startTapeHiss(isVinyl = false) {
       this.stopTapeHiss(); if (!this.ctx) return;
       const len = this.ctx.sampleRate * 2, buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate), data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        const white = (Math.random() * 2 - 1) * (isVinyl ? 0.012 : 0.01);
-        const pop = isVinyl && Math.random() > 0.9982 ? (Math.random() * 2 - 1) * 0.22 : 0;
-        data[i] = white + pop;
-      }
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (isVinyl ? 0.012 : 0.01) + (isVinyl && Math.random() > 0.9982 ? (Math.random() * 2 - 1) * 0.22 : 0);
       const src = this.ctx.createBufferSource(); src.buffer = buf; src.loop = true;
       const hp = this.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = isVinyl ? 950 : 1800;
       const g = this.ctx.createGain(); g.gain.value = isVinyl ? 0.28 : 0.22;
@@ -670,40 +650,37 @@
       title: 'STAIRTONE ACOUSTIC',
       overview: { yaw: 0.16, pitch: 0.34, dist: 7.4, target: [0, 0.1, 0] },
       hotspots: [
-        { id: 'strings',   label: 'Струны и розетка (Макро)', pos3d: [0, 0.22, -0.55], cam: { yaw: 0.05, pitch: 1.25, dist: 1.15, target: [0, 0.20, -0.55] } },
-        { id: 'fretboard', label: 'Гриф и аккорды',           pos3d: [0, 0.26,  1.15], cam: { yaw: 0.22, pitch: 1.05, dist: 1.35, target: [0, 0.24,  1.15] } },
-        { id: 'headstock', label: 'Головка и колки',          pos3d: [0, 0.28,  1.88], cam: { yaw: -0.22, pitch: 0.88, dist: 1.35, target: [0, 0.25,  1.88] } },
-        { id: 'jack',      label: 'Разъём 6.3 мм (Кабель)',   pos3d: [0.46, 0.02, -1.35], cam: { yaw: 0.45, pitch: 0.55, dist: 1.45, target: [0.42, 0.02, -1.30] } }
+        { id: 'strings',   label: 'Струны и розетка',  pos3d: [0, 0.22, -0.55], cam: { yaw: 0.05, pitch: 1.25, dist: 1.15, target: [0, 0.20, -0.55] } },
+        { id: 'fretboard', label: 'Гриф и аккорды',    pos3d: [0, 0.26,  1.15], cam: { yaw: 0.22, pitch: 1.05, dist: 1.35, target: [0, 0.24,  1.15] } },
+        { id: 'jack',      label: 'Разъём 6.3 мм',     pos3d: [0.46, 0.02, -1.35], cam: { yaw: 0.45, pitch: 0.55, dist: 1.45, target: [0.42, 0.02, -1.30] } }
       ]
     },
     marshall: {
       title: 'MARSHALL STANMORE',
       overview: { yaw: -0.36, pitch: 0.44, dist: 6.2, target: [0, 0.1, 0] },
       hotspots: [
-        { id: 'm_knobs',  label: 'Латунные ручки (Макро)', pos3d: [-0.22, 0.86, -0.08], cam: { yaw: -0.10, pitch: 1.05, dist: 1.35, target: [-0.22, 0.84, -0.08] } },
-        { id: 'm_input',  label: 'Вход 6.3 мм (Кабель)',   pos3d: [-0.68, 0.86, -0.08], cam: { yaw: -0.35, pitch: 0.96, dist: 1.25, target: [-0.68, 0.84, -0.08] } },
-        { id: 'm_switch', label: 'Тумблер питания',        pos3d: [ 0.72, 0.86, -0.08], cam: { yaw:  0.18, pitch: 1.02, dist: 1.15, target: [ 0.72, 0.84, -0.08] } },
-        { id: 'm_grill',  label: 'Решётка и логотип',      pos3d: [ 0.00, 0.12,  0.76], cam: { yaw: -0.08, pitch: 0.25, dist: 2.15, target: [ 0.00, 0.12,  0.74] } }
+        { id: 'm_knobs',  label: 'Латунные ручки',  pos3d: [-0.22, 0.86, -0.08], cam: { yaw: -0.10, pitch: 1.05, dist: 1.35, target: [-0.22, 0.84, -0.08] } },
+        { id: 'm_grill',  label: 'Решётка и логотип', pos3d: [ 0.00, 0.12,  0.76], cam: { yaw: -0.08, pitch: 0.25, dist: 2.15, target: [ 0.00, 0.12,  0.74] } }
       ]
     },
     piano: {
       title: 'YAMAHA GRAND PIANO',
       overview: { yaw: -0.45, pitch: 0.42, dist: 7.6, target: [0, 0.2, 0] },
+      topPlayCam: { yaw: 0.0, pitch: 1.38, dist: 2.35, target: [0.0, 0.36, 0.92] },
       hotspots: [
-        { id: 'p_keys',   label: 'Клавиатура и аккорды', pos3d: [ 0.00, 0.42,  1.05], cam: { yaw: 0.02, pitch: 0.96, dist: 1.55, target: [ 0.00, 0.36,  1.05] } },
-        { id: 'p_lid',    label: 'Крышка и струны',      pos3d: [-0.25, 0.92, -0.15], cam: { yaw: -0.58, pitch: 0.48, dist: 2.65, target: [-0.20, 0.72, -0.10] } },
-        { id: 'p_pedals', label: 'Латунные педали',      pos3d: [ 0.00, -0.68, 0.42], cam: { yaw: 0.15, pitch: 0.32, dist: 1.45, target: [ 0.00, -0.68, 0.42] } }
+        { id: 'p_keys',   label: 'Клавиатура',      pos3d: [ 0.00, 0.42,  1.05], cam: { yaw: 0.02, pitch: 0.96, dist: 1.55, target: [ 0.00, 0.36,  1.05] } },
+        { id: 'p_lid',    label: 'Крышка и струны', pos3d: [-0.25, 0.92, -0.15], cam: { yaw: -0.58, pitch: 0.48, dist: 2.65, target: [-0.20, 0.72, -0.10] } },
+        { id: 'p_pedals', label: 'Педали',          pos3d: [ 0.00, -0.68, 0.42], cam: { yaw: 0.15, pitch: 0.32, dist: 1.45, target: [ 0.00, -0.68, 0.42] } }
       ]
     }
   };
 
   const state = {
-    instrument: 'tape', preset: 'overview', activeChord: 'NONE',
+    instrument: 'tape', preset: 'overview', activeChord: 'NONE', pianoPlayMode: false,
     yaw: -0.22, pitch: 0.62, dist: 6.8, target: [0, 0, 0],
     targetYaw: -0.22, targetPitch: 0.62, targetDist: 6.8, targetFocus: [0, 0, 0],
     doorOpen: 0, targetDoor: 0, cassetteOut: 0, targetCassetteOut: 0, cassetteFlip: 0, targetFlip: 0,
-    handleOut: 0, targetHandle: 0, reelAngle: 0, activeKey: -1, keyPress: [0,0,0,0,0,0],
-    vinylLidOpen: 1, targetVinylLid: 1, vinylAngle: 0, vinylArm: 0, targetVinylArm: 0,
+    reelAngle: 0, vinylLidOpen: 1, targetVinylLid: 1, vinylAngle: 0, vinylArm: 0, targetVinylArm: 0,
     stringVib: [0,0,0,0,0,0], marshallPower: true,
     pianoLidOpen: 1, targetPianoLid: 1, pianoKeyPress: new Array(14).fill(0), pianoDemoKey: -1
   };
@@ -780,70 +757,29 @@
   const vinylDiscTex = createCanvasTexture(512, 512, (g, w, h) => {
     const cx = w/2, cy = h/2;
     g.fillStyle = '#0d0d0f'; g.fillRect(0, 0, w, h);
-    for (let r = 248; r > 94; r -= 2.4) {
-      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI*2);
-      g.strokeStyle = (Math.floor(r) % 6 === 0) ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.025)';
-      g.lineWidth = 1.2; g.stroke();
-    }
+    for (let r = 248; r > 94; r -= 2.4) { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI*2); g.strokeStyle = (Math.floor(r) % 6 === 0) ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.025)'; g.lineWidth = 1.2; g.stroke(); }
     const lblGrad = g.createRadialGradient(cx-12, cy-12, 10, cx, cy, 94);
     lblGrad.addColorStop(0, '#e6d3ad'); lblGrad.addColorStop(1, '#b8965d');
     g.fillStyle = lblGrad; g.beginPath(); g.arc(cx, cy, 92, 0, Math.PI*2); g.fill();
-    g.strokeStyle = '#3c2e19'; g.lineWidth = 3; g.stroke();
     g.fillStyle = '#2b2011'; g.font = 'bold 20px Georgia, serif'; g.textAlign = 'center';
     g.fillText('VINYL LP', cx, cy - 34); g.font = 'bold 13px sans-serif'; g.fillText('33⅓ RPM • STEREO', cx, cy + 44);
-    g.fillStyle = '#0a0a0c'; g.beginPath(); g.arc(cx, cy, 14, 0, Math.PI*2); g.fill();
   }).tex;
 
   const vinylFrontTex = createCanvasTexture(512, 128, (g, w, h) => {
-    g.fillStyle = '#6c4830'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#151414'; g.fillRect(28, 18, w - 56, h - 36);
+    g.fillStyle = '#6c4830'; g.fillRect(0, 0, w, h); g.fillStyle = '#151414'; g.fillRect(28, 18, w - 56, h - 36);
     g.strokeStyle = '#c8a675'; g.lineWidth = 4; g.strokeRect(28, 18, w - 56, h - 36);
-    g.fillStyle = '#e5cfa8'; g.font = 'italic bold 36px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('Crosley', w/2, h/2 + 2);
+    g.fillStyle = '#e5cfa8'; g.font = 'italic bold 36px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Crosley', w/2, h/2 + 2);
   }).tex;
 
-  const topGrillTex = createCanvasTexture(1024, 512, (g, w, h) => {
-    g.fillStyle = '#5a3623'; g.fillRect(0, 0, w, h);
-    for (let y = 18; y < h-14; y += 11) { g.fillStyle = '#29160d'; g.fillRect(24, y, w-48, 5); g.fillStyle = '#6c422c'; g.fillRect(24, y+5, w-48, 2); }
-    g.fillStyle = '#e3dfd7'; g.fillRect(585, 118, 378, 42); g.fillStyle = '#1f1c1a'; g.fillRect(593, 125, 362, 28);
-    g.fillStyle = '#f5f2eb'; g.font = 'bold 17px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('E L E K T R O N I K A  -  3 0 2', 774, 140);
-  }).tex;
-
-  const frontPanelTex = createCanvasTexture(1024, 256, (g, w, h) => {
-    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#dcd8d0'); bg.addColorStop(1, '#c6c1b8');
-    g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = '#5a534c'; g.lineWidth = 4; g.strokeRect(6, 6, w-12, h-12);
-    g.fillStyle = '#2d2824'; g.font = 'bold 16px sans-serif'; g.textAlign = 'center'; g.fillText('VOLUME', 138, 32); g.fillText('TIMBRE', 292, 32);
-    g.fillText('RECORDING CONTROL', 462, 226);
-  }).tex;
-
+  const topGrillTex = createCanvasTexture(1024, 512, (g, w, h) => { g.fillStyle = '#5a3623'; g.fillRect(0,0,w,h); }).tex;
+  const frontPanelTex = createCanvasTexture(1024, 256, (g, w, h) => { g.fillStyle = '#d4cfc6'; g.fillRect(0,0,w,h); }).tex;
   const meterObj = createCanvasTexture(256, 128, () => {});
-  function updateMeterTexture(vu) {
-    const g = meterObj.ctx; g.fillStyle = '#f6ecd2'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#489c62'; g.fillRect(22, 42, 134, 18); g.fillStyle = '#d94538'; g.fillRect(156, 42, 78, 18);
-    const angle = -0.58 + Math.min(1, vu) * 1.18; g.strokeStyle = '#1a1614'; g.lineWidth = 4; g.beginPath(); g.moveTo(128, 124); g.lineTo(128 + Math.sin(angle)*96, 124 - Math.cos(angle)*96); g.stroke();
-    gl.bindTexture(gl.TEXTURE_2D, meterObj.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, meterObj.canvas);
-  }
-
   const cassetteLabelObj = createCanvasTexture(512, 320, () => {});
-  let lastLabelKey = '';
-  function updateCassetteLabel(side, title, artist) {
-    const key = `${side}|${title}|${artist}`; if (key === lastLabelKey) return; lastLabelKey = key;
-    const g = cassetteLabelObj.ctx; g.fillStyle = '#efe7d6'; g.fillRect(0, 0, 512, 320); g.fillStyle = '#d9532f'; g.fillRect(0, 0, 512, 68);
-    g.fillStyle = '#1f1c1a'; g.fillRect(24, 14, 42, 42); g.fillStyle = '#e5ff2b'; g.font = 'bold 28px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(side, 45, 36);
-    g.fillStyle = '#ffffff'; g.font = 'bold 22px sans-serif'; g.textAlign = 'left'; g.fillText('МК-60  •  СТЕРЕО', 84, 36);
-    g.fillStyle = '#191d22'; g.fillRect(88, 96, 336, 118); g.fillStyle = '#221e1b'; g.font = 'bold 21px sans-serif'; g.textAlign = 'center'; g.fillText((title||'Мелодия маяка').slice(0,30), 256, 248);
-    g.fillStyle = '#6b6259'; g.font = '600 16px sans-serif'; g.fillText((artist||`Сторона ${side}`).slice(0,34), 256, 282);
-    gl.bindTexture(gl.TEXTURE_2D, cassetteLabelObj.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cassetteLabelObj.canvas);
-  }
-
-  const doorWindowTex = createCanvasTexture(512, 320, (g, w, h) => {
-    g.fillStyle = '#d6d2ca'; g.fillRect(0, 0, w, h); g.clearRect(34, 28, w-68, h-98); g.fillStyle = 'rgba(205, 225, 242, 0.24)'; g.fillRect(34, 28, w-68, h-98);
-    g.strokeStyle = '#6e6860'; g.lineWidth = 4; g.strokeRect(34, 28, w-68, h-98); g.fillStyle = '#25211e'; g.font = 'bold 18px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CASSETTE TAPE   RECORDER', w*0.5, h-34);
-  }).tex;
-
+  const doorWindowTex = createCanvasTexture(512, 320, (g, w, h) => { g.fillStyle = '#d6d2ca'; g.fillRect(0,0,w,h); }).tex;
   const guitarRosetteTex = createCanvasTexture(512, 512, (g, w, h) => { g.fillStyle = '#141416'; g.fillRect(0,0,w,h); g.beginPath(); g.arc(w/2,h/2,165,0,Math.PI*2); g.fillStyle='#4e3520'; g.fill(); }).tex;
-  const guitarHeadTex = createCanvasTexture(256, 512, (g, w, h) => { g.fillStyle = '#121214'; g.fillRect(0,0,w,h); g.fillStyle='#f2efe9'; g.font='italic bold 36px Georgia, serif'; g.textAlign='center'; g.fillText('Stairtone', w/2, 76); }).tex;
-  const marshallGrillTex = createCanvasTexture(1024, 512, (g, w, h) => { g.fillStyle = '#1b1918'; g.fillRect(0,0,w,h); g.strokeStyle='#c9a66b'; g.lineWidth=12; g.strokeRect(18,18,w-36,h-36); g.fillStyle='#e2cfa3'; g.font='italic bold 96px Georgia, serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('Marshall', w/2, h*0.52); }).tex;
-  const marshallTopPlateTex = createCanvasTexture(1024, 256, (g, w, h) => { g.fillStyle = '#d4b57b'; g.fillRect(0,0,w,h); g.strokeStyle='#5e4a28'; g.lineWidth=6; g.strokeRect(8,8,w-16,h-16); }).tex;
+  const guitarHeadTex = createCanvasTexture(256, 512, (g, w, h) => { g.fillStyle = '#121214'; g.fillRect(0,0,w,h); }).tex;
+  const marshallGrillTex = createCanvasTexture(1024, 512, (g, w, h) => { g.fillStyle = '#1b1918'; g.fillRect(0,0,w,h); g.strokeStyle='#c9a66b'; g.lineWidth=12; g.strokeRect(18,18,w-36,h-36); }).tex;
+  const marshallTopPlateTex = createCanvasTexture(1024, 256, (g, w, h) => { g.fillStyle = '#d4b57b'; g.fillRect(0,0,w,h); }).tex;
   const yamahaLogoTex = createCanvasTexture(512, 128, (g, w, h) => { g.fillStyle = '#0e0e10'; g.fillRect(0,0,w,h); g.fillStyle='#dfc388'; g.font='bold 34px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('Y A M A H A', w/2, h/2); }).tex;
 
   function drawMesh(mesh, modelMat, color, tex = null, spec = 0.25) {
@@ -868,18 +804,21 @@
 
   function renderVinylTurntable(I) {
     drawMesh(boxMesh, Mat4.scale(I, 2.75, 0.56, 2.05), [0.43, 0.28, 0.19, 1], null, 0.28);
-    [[-1.12,-0.80],[1.12,-0.80],[-1.12,0.80],[1.12,0.80]].forEach(([fx,fz]) => drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, fx, -0.32, fz), 0.18, 0.12, 0.18), [0.08,0.08,0.09,1], null, 0.3));
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, 0, -0.02, 1.032), 2.55, 0.44, 0.02), [1, 1, 1, 1], vinylFrontTex, 0.22);
     drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, -0.22, 0.31, 0.0), 1.72, 0.06, 1.72), [0.16, 0.16, 0.18, 1], null, 0.65);
     const discM = Mat4.rotateY(Mat4.translate(I, -0.22, 0.355, 0.0), -state.vinylAngle);
     drawMesh(cylMesh, Mat4.scale(discM, 1.64, 0.026, 1.64), [1, 1, 1, 1], vinylDiscTex, 0.85);
-    drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, -0.22, 0.39, 0.0), 0.045, 0.08, 0.045), [0.85, 0.85, 0.88, 1], null, 0.9);
     drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, 0.88, 0.34, -0.58), 0.28, 0.14, 0.28), [0.10, 0.10, 0.12, 1], null, 0.6);
+
+    const parkedAngle = 0.28;
+    const playingAngle = -0.52;
+    const armAngle = parkedAngle + state.vinylArm * (playingAngle - parkedAngle);
     let arm = Mat4.translate(I, 0.88, 0.43, -0.58);
-    arm = Mat4.rotateY(arm, -0.18 + state.vinylArm * 0.42);
+    arm = Mat4.rotateY(arm, armAngle);
     arm = Mat4.rotateX(arm, -(1 - state.vinylArm) * 0.08);
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(arm, 0, 0, 0.52), 0.032, 0.032, 1.18), [0.18, 0.18, 0.20, 1], null, 0.85);
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(arm, -0.02, -0.03, 1.10), 0.10, 0.06, 0.18), [0.09, 0.09, 0.11, 1], null, 0.55);
+
     [0.24, 0.48, 0.72].forEach(kz => drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, 1.06, 0.33, kz), 0.13, 0.12, 0.13), [0.12, 0.12, 0.14, 1], null, 0.7));
     let lid = Mat4.translate(I, 0, 0.31, -1.01); lid = Mat4.rotateX(lid, -state.vinylLidOpen * 1.18); lid = Mat4.translate(lid, 0, 0.16, 1.01);
     drawMesh(boxMesh, Mat4.scale(lid, 2.74, 0.32, 2.04), [0.18, 0.18, 0.20, 0.28], null, 0.9);
@@ -889,14 +828,9 @@
     drawMesh(boxMesh, Mat4.scale(I, 3.40, 0.56, 2.36), [0.30, 0.17, 0.11, 1], null, 0.18);
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, 0, 0.285, -0.34), 3.32, 0.02, 1.56), [1, 1, 1, 1], topGrillTex, 0.22);
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, 0, 0.292, 0.80), 3.28, 0.026, 0.70), [1, 1, 1, 1], frontPanelTex, 0.38);
-    updateMeterTexture(audio.getVuLevel());
-    drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, -0.16, 0.318, 0.80), 0.46, 0.008, 0.21), [1,1,1,1], meterObj.tex, 0.15);
     const liftY = 0.34 + state.doorOpen*0.12 + state.cassetteOut*0.52, outZ = -0.06 + state.cassetteOut*1.48;
-    const activeSide = Math.cos(state.cassetteFlip) >= 0 ? audio.side : (audio.side === 'A' ? 'B' : 'A'), tr = audio.tracks[activeSide];
-    updateCassetteLabel(activeSide, tr.title, tr.artist);
     let cm = Mat4.rotateZ(Mat4.translate(I, 0.86, liftY, outZ), state.cassetteFlip);
     drawMesh(boxMesh, Mat4.scale(cm, 1.02, 0.11, 0.65), [0.15,0.14,0.13,1], null, 0.35);
-    drawMesh(boxMesh, Mat4.scale(Mat4.translate(cm, 0, 0.058, -0.02), 0.90, 0.006, 0.52), [1,1,1,1], cassetteLabelObj.tex, 0.15);
     let dm = Mat4.translate(I, 0.86, 0.36, -0.45); dm = Mat4.rotateX(dm, -state.doorOpen*0.94); dm = Mat4.translate(dm, 0, 0.03, 0.39);
     drawMesh(boxMesh, Mat4.scale(dm, 1.18, 0.035, 0.78), [1,1,1,0.92], doorWindowTex, 0.45);
   }
@@ -907,16 +841,10 @@
     drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, 0.0, 0.0, -0.42), 1.10, 0.38, 0.75), bodyCol, null, 0.65);
     drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, 0, 0.192, -0.55), 0.56, 0.006, 0.56), [1,1,1,1], guitarRosetteTex, 0.25);
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, 0, 0.14, 0.72), 0.25, 0.12, 1.94), [0.08,0.08,0.09,1], null, 0.5);
-    const headMat = Mat4.rotateX(Mat4.translate(I, 0, 0.16, 1.92), -0.18);
-    drawMesh(boxMesh, Mat4.scale(headMat, 0.34, 0.06, 0.52), [1,1,1,1], guitarHeadTex, 0.65);
-    if (audio.cableConnected) {
-      drawMesh(cylMesh, Mat4.scale(Mat4.rotateZ(Mat4.translate(I, 0.54, 0.0, -1.36), -Math.PI/2), 0.07, 0.22, 0.07), [0.86, 0.73, 0.44, 1], null, 0.9);
-    }
-    hitQuads.strings = [];
+    if (audio.cableConnected) drawMesh(cylMesh, Mat4.scale(Mat4.rotateZ(Mat4.translate(I, 0.54, 0.0, -1.36), -Math.PI/2), 0.07, 0.22, 0.07), [0.86, 0.73, 0.44, 1], null, 0.9);
     for (let s = 0; s < 6; s++) {
       const sx = -0.105 + s*0.042, vib = Math.sin(performance.now()*0.08+s)*state.stringVib[s]*0.012;
       drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, sx+vib, 0.232, 0.26), 0.012-s*0.0012, 0.012-s*0.0012, 2.82), s<4 ? [0.8,0.55,0.36,1] : [0.88,0.89,0.92,1], null, 0.9);
-      hitQuads.strings.push([projectToScreen([sx-0.022,0.24,-1.15]),projectToScreen([sx+0.022,0.24,-1.15]),projectToScreen([sx+0.022,0.24,1.65]),projectToScreen([sx-0.022,0.24,1.65])]);
     }
   }
 
@@ -925,11 +853,6 @@
     const punch = audio.getVuLevel() * 0.018;
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, 0, 0.02, 0.695+punch), 2.42, 1.30, 0.03), [1,1,1,1], marshallGrillTex, 0.25);
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, 0, 0.745, -0.06), 1.92, 0.02, 0.46), [1,1,1,1], marshallTopPlateTex, 0.72);
-    const vals = [audio.volume, audio.bass, audio.timbre];
-    [-0.36,-0.06,0.24].forEach((kx, idx) => {
-      const km = Mat4.rotateY(Mat4.translate(I, kx, 0.83, -0.06), -(-Math.PI*0.72 + vals[idx]*Math.PI*1.44));
-      drawMesh(cylMesh, Mat4.scale(km, 0.21, 0.16, 0.21), [0.84,0.71,0.44,1], null, 0.85);
-    });
   }
 
   function renderYamahaPiano(I) {
@@ -956,7 +879,7 @@
     INSTRUMENT_CONFIG[state.instrument].hotspots.forEach(h => {
       const el = document.createElement('div'); el.className = 'hotspot';
       el.innerHTML = `<div class="hotspot-label">${h.label}</div><div class="hotspot-btn">+</div>`;
-      el.addEventListener('click', e => { e.stopPropagation(); applyPreset(state.preset === h.id ? 'overview' : h.id); });
+      el.addEventListener('click', e => { e.stopPropagation(); state.pianoPlayMode = false; applyPreset(state.preset === h.id ? 'overview' : h.id); syncUI(); });
       hotspotsLayer.appendChild(el); hotspotEls[h.id] = el;
     });
   }
@@ -968,9 +891,11 @@
     state.targetYaw = p.yaw; state.targetPitch = p.pitch; state.targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, p.dist * aspectScale)); state.targetFocus = [...p.target];
     syncZoomSlider();
     Object.entries(hotspotEls).forEach(([id, el]) => { const active = id === presetId && presetId !== 'overview'; el.classList.toggle('active', active); el.querySelector('.hotspot-btn').textContent = active ? '×' : '+'; });
-    audio.playMechanicalClick(1250, 0.12, 0.015);
   }
   function positionHotspots() {
+    const hideForPianoPlay = state.instrument === 'piano' && (state.pianoPlayMode || state.preset === 'top_keys');
+    hotspotsLayer.style.display = hideForPianoPlay ? 'none' : 'block';
+    if (hideForPianoPlay) return;
     const vw = window.innerWidth, vh = window.innerHeight, dockHeight = document.getElementById('bottom-dock')?.offsetHeight || 145;
     INSTRUMENT_CONFIG[state.instrument].hotspots.forEach(h => {
       const el = hotspotEls[h.id]; if (!el) return;
@@ -1008,6 +933,7 @@
   function switchInstrument(instKey) {
     if (audio.mode === 'PLAY' && !audio.isRecording) audio.stop(false);
     state.instrument = instKey;
+    state.pianoPlayMode = false;
     document.querySelectorAll('.inst-tab').forEach(b => b.classList.toggle('active', b.dataset.inst === instKey));
     document.getElementById('brand-title').textContent = INSTRUMENT_CONFIG[instKey].title;
     instAccordion.classList.remove('open');
@@ -1023,7 +949,6 @@
       document.body.dataset.bg = b.dataset.bg;
       localStorage.setItem('studio_v2_bg', b.dataset.bg);
       document.querySelectorAll('.bg-chip').forEach(x => x.classList.toggle('active', x === b));
-      audio.playMechanicalClick(1280, 0.12, 0.015);
     });
   });
 
@@ -1035,7 +960,25 @@
   const btnSecondary = document.getElementById('btn-secondary'), btnSecLabel = document.getElementById('btn-sec-label');
   const btnTertiary = document.getElementById('btn-tertiary'), btnTerLabel = document.getElementById('btn-ter-label');
   const btnQuaternary = document.getElementById('btn-quaternary'), btnQuatLabel = document.getElementById('btn-quat-label');
+  const btnPianoCam = document.getElementById('btn-piano-cam'), btnPianoCamLabel = document.getElementById('btn-piano-cam-label');
   const statusSub = document.getElementById('status-sub'), statusDot = document.getElementById('status-dot');
+
+  function togglePianoTopPlay() {
+    state.pianoPlayMode = !state.pianoPlayMode;
+    if (state.pianoPlayMode) {
+      state.preset = 'top_keys';
+      const p = INSTRUMENT_CONFIG.piano.topPlayCam;
+      const aspectScale = window.innerHeight > window.innerWidth ? 1.18 : 1.0;
+      state.targetYaw = p.yaw; state.targetPitch = p.pitch;
+      state.targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, p.dist * aspectScale));
+      state.targetFocus = [...p.target];
+      syncZoomSlider();
+      showToast('Ракурс сверху: играйте на клавишах или A–L');
+    } else {
+      applyPreset('overview');
+    }
+    syncUI();
+  }
 
   function syncUI() {
     const isPlaying = audio.mode === 'PLAY', inst = state.instrument;
@@ -1043,31 +986,36 @@
     document.getElementById('btn-rec-top').classList.toggle('recording', audio.isRecording);
     statusDot.classList.toggle('rec', audio.isRecording);
     document.getElementById('dock-chords-row').style.display = (inst === 'guitar' || inst === 'piano') ? 'flex' : 'none';
+    btnPianoCam.style.display = inst === 'piano' ? 'inline-flex' : 'none';
+    btnPianoCam.classList.toggle('active-toggle', state.pianoPlayMode);
+    btnPianoCamLabel.textContent = state.pianoPlayMode ? 'Обзор 3D' : 'Игра сверху';
 
     if (inst === 'tape') {
-      btnSecondary.style.display = btnTertiary.style.display = btnQuaternary.style.display = 'inline-flex';
-      btnSecLabel.textContent = state.targetDoor > 0.5 ? 'Закрыть крышку' : 'Открыть крышку';
-      btnTerLabel.textContent = state.targetCassetteOut > 0.5 ? 'Вставить кассету' : 'Вынуть кассету';
+      btnQuaternary.style.display = 'inline-flex';
+      btnSecLabel.textContent = state.targetDoor > 0.5 ? 'Закрыть' : 'Крышка';
+      btnTerLabel.textContent = state.targetCassetteOut > 0.5 ? 'Вставить' : 'Вынуть';
       btnQuatLabel.textContent = audio.side;
       statusSub.textContent = `СТОРОНА ${audio.side} • ${formatTime(audio.getCurrentTime())}`;
     } else if (inst === 'vinyl') {
-      btnSecondary.style.display = btnTertiary.style.display = 'inline-flex'; btnQuaternary.style.display = 'none';
-      btnSecLabel.textContent = state.targetVinylLid > 0.5 ? 'Закрыть крышку' : 'Открыть крышку';
-      btnTerLabel.textContent = state.targetVinylArm > 0.5 ? 'Поднять тонарм' : 'Опустить тонарм';
-      statusSub.textContent = `VINYL LP 33⅓ • ${isPlaying ? 'ИГРАЕТ' : 'СТОП'} • ${formatTime(audio.getCurrentTime())}`;
+      btnQuaternary.style.display = 'none';
+      btnSecLabel.textContent = state.targetVinylLid > 0.5 ? 'Закрыть' : 'Крышка';
+      btnTerLabel.textContent = state.targetVinylArm > 0.5 ? 'Поднять' : 'Опустить';
+      statusSub.textContent = `VINYL LP 33⅓ • ${isPlaying ? 'ИГРАЕТ' : 'СТОП'}`;
     } else if (inst === 'guitar') {
-      btnSecondary.style.display = btnTertiary.style.display = 'inline-flex'; btnQuaternary.style.display = 'none';
-      btnSecLabel.textContent = 'Бой по струнам'; btnTerLabel.textContent = audio.cableConnected ? 'Кабель в Marshall: ВКЛ' : 'Кабель 6.3 мм';
-      const chain = audio.cableConnected ? (audio.overdrive ? 'ГИТАРА → MARSHALL (OVERDRIVE)' : 'ГИТАРА → MARSHALL') : 'АКУСТИКА';
-      statusSub.textContent = `${chain} • АККОРД: ${state.activeChord === 'NONE' ? 'ВЫКЛ' : state.activeChord}`;
+      btnQuaternary.style.display = 'none';
+      btnSecLabel.textContent = 'Бой';
+      btnTerLabel.textContent = audio.cableConnected ? 'Кабель: ВКЛ' : 'Кабель 6.3';
+      statusSub.textContent = `${audio.cableConnected ? 'ГИТАРА → MARSHALL' : 'АКУСТИКА'} • ${state.activeChord}`;
     } else if (inst === 'marshall') {
-      btnSecondary.style.display = btnTertiary.style.display = 'inline-flex'; btnQuaternary.style.display = 'none';
-      btnSecLabel.textContent = state.marshallPower ? 'Питание: ВКЛ' : 'Питание: ВЫКЛ'; btnTerLabel.textContent = audio.overdrive ? 'Overdrive: ВКЛ' : 'Overdrive: ВЫКЛ';
+      btnQuaternary.style.display = 'none';
+      btnSecLabel.textContent = state.marshallPower ? 'Питание: ВКЛ' : 'Питание: ВЫКЛ';
+      btnTerLabel.textContent = audio.overdrive ? 'Drive: ВКЛ' : 'Drive: ВЫКЛ';
       statusSub.textContent = `MARSHALL • ${audio.tracks[audio.side].title}`;
     } else if (inst === 'piano') {
-      btnSecondary.style.display = btnTertiary.style.display = 'inline-flex'; btnQuaternary.style.display = 'none';
-      btnSecLabel.textContent = state.targetPianoLid > 0.5 ? 'Закрыть крышку' : 'Открыть крышку'; btnTerLabel.textContent = audio.sustain ? 'Сустейн: ВКЛ' : 'Сустейн: ВЫКЛ';
-      statusSub.textContent = `YAMAHA GRAND • КЛАВИАТУРА A-L`;
+      btnQuaternary.style.display = 'none';
+      btnSecLabel.textContent = state.targetPianoLid > 0.5 ? 'Закрыть' : 'Крышка';
+      btnTerLabel.textContent = audio.sustain ? 'Сустейн: ВКЛ' : 'Сустейн: ВЫКЛ';
+      statusSub.textContent = `YAMAHA GRAND • КЛАВИАТУРА A–L`;
     }
     document.getElementById('btn-cable-label').textContent = `Кабель 6.3: ${audio.cableConnected ? 'ВКЛ' : 'ВЫКЛ'}`;
     document.getElementById('btn-od-label').textContent = `Overdrive: ${audio.overdrive ? 'ВКЛ' : 'ВЫКЛ'}`;
@@ -1090,11 +1038,12 @@
   btnTertiary.addEventListener('click', () => {
     if (state.instrument === 'tape') { state.targetCassetteOut = state.targetCassetteOut > 0.5 ? 0 : 1; if (state.targetCassetteOut > 0.5) state.targetDoor = 1; }
     else if (state.instrument === 'vinyl') state.targetVinylArm = state.targetVinylArm > 0.5 ? 0 : 1;
-    else if (state.instrument === 'guitar') { audio.setCableConnected(!audio.cableConnected); showToast(audio.cableConnected ? 'Гитара подключена в Marshall' : 'Кабель отключён'); }
+    else if (state.instrument === 'guitar') audio.setCableConnected(!audio.cableConnected);
     else if (state.instrument === 'marshall') audio.setOverdrive(!audio.overdrive);
     else if (state.instrument === 'piano') audio.sustain = !audio.sustain;
     syncUI();
   });
+  btnPianoCam.addEventListener('click', togglePianoTopPlay);
   btnQuaternary.addEventListener('click', () => { audio.side = audio.side === 'A' ? 'B' : 'A'; state.targetFlip = audio.side === 'A' ? 0 : Math.PI; syncUI(); });
 
   document.querySelectorAll('.chord-pill').forEach(btn => {
@@ -1105,31 +1054,50 @@
     });
   });
 
-  // Игра на рояле с компьютерной клавиатуры (латиница + кириллица)
   const KEY_TO_PIANO = {
     KeyA: 0, KeyS: 1, KeyD: 2, KeyF: 3, KeyG: 4, KeyH: 5, KeyJ: 6,
     KeyK: 7, KeyL: 8, Semicolon: 9, KeyZ: 10, KeyX: 11, KeyC: 12, KeyV: 13
   };
+  const PIANO_CHAR_MAP = {
+    a: 0, 'ф': 0, s: 1, 'ы': 1, d: 2, 'в': 2, f: 3, 'а': 3,
+    g: 4, 'п': 4, h: 5, 'р': 5, j: 6, 'о': 6, k: 7, 'л': 7,
+    l: 8, 'д': 8, ';': 9, 'ж': 9, z: 10, 'я': 10, x: 11, 'ч': 11,
+    c: 12, 'с': 12, v: 13, 'м': 13
+  };
   const PIANO_FREQS = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77];
 
+  function resolvePianoKeyIndex(e) {
+    if (KEY_TO_PIANO[e.code] !== undefined) return KEY_TO_PIANO[e.code];
+    return PIANO_CHAR_MAP[(e.key || '').toLowerCase()];
+  }
+
   window.addEventListener('keydown', e => {
-    if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
     if (e.code === 'Space') {
       if (state.instrument === 'piano') { e.preventDefault(); audio.sustain = true; syncUI(); }
       return;
     }
     if (e.repeat) return;
-    const idx = KEY_TO_PIANO[e.code];
+    const idx = resolvePianoKeyIndex(e);
     if (idx === undefined) return;
-    if (state.instrument !== 'piano') switchInstrument('piano');
+    if (state.instrument !== 'piano') {
+      switchInstrument('piano');
+      state.pianoPlayMode = true;
+      const p = INSTRUMENT_CONFIG.piano.topPlayCam;
+      state.preset = 'top_keys';
+      state.targetYaw = p.yaw; state.targetPitch = p.pitch; state.targetDist = p.dist; state.targetFocus = [...p.target];
+      syncZoomSlider();
+      syncUI();
+    }
+    audio.ensureContext();
     audio.playPianoNote(PIANO_FREQS[idx]);
     state.pianoKeyPress[idx] = 1.0;
     state.pianoDemoKey = idx;
   });
 
   window.addEventListener('keyup', e => {
-    if (e.code === 'Space' && state.instrument === 'piano') { audio.sustain = false; syncUI(); }
-    const idx = KEY_TO_PIANO[e.code];
+    if (e.code === 'Space' && state.instrument === 'piano') { audio.sustain = false; syncUI(); return; }
+    const idx = resolvePianoKeyIndex(e);
     if (idx !== undefined && state.pianoDemoKey === idx) state.pianoDemoKey = -1;
   });
 
@@ -1147,7 +1115,7 @@
   document.getElementById('rng-bass').addEventListener('input', e => { document.getElementById('lbl-bass').textContent = `${e.target.value}%`; audio.setBass(e.target.value / 100); });
   document.getElementById('rng-bpm').addEventListener('input', e => { document.getElementById('lbl-bpm').textContent = `${e.target.value} BPM`; audio.setBpm(Number(e.target.value)); });
   document.getElementById('btn-settings').addEventListener('click', () => document.getElementById('drawer').classList.toggle('open'));
-  document.getElementById('btn-reset').addEventListener('click', () => applyPreset('overview'));
+  document.getElementById('btn-reset').addEventListener('click', () => { state.pianoPlayMode = false; applyPreset('overview'); syncUI(); });
   document.getElementById('btn-rec-top').addEventListener('click', () => { if (!audio.isRecording) audio.startTapeRecording(tr => { showToast(`Сохранено: ${tr.title}`); syncUI(); }); else audio.stopTapeRecording(); syncUI(); });
   document.getElementById('btn-metro-toggle').addEventListener('click', () => { const on = audio.toggleMetronome(); document.getElementById('btn-metro-label').textContent = `Метроном: ${on ? 'ВКЛ' : 'ВЫКЛ'}`; });
   document.getElementById('btn-cable-toggle').addEventListener('click', () => { audio.setCableConnected(!audio.cableConnected); syncUI(); });
@@ -1163,10 +1131,31 @@
   document.getElementById('btn-info-close').addEventListener('click', () => document.getElementById('info-modal').classList.remove('open'));
   document.getElementById('btn-info-ok').addEventListener('click', () => document.getElementById('info-modal').classList.remove('open'));
 
-  let dragging = false, lastX = 0, lastY = 0;
-  canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', e => { if (!dragging) return; state.targetYaw -= (e.clientX - lastX)*0.0085; state.targetPitch += (e.clientY - lastY)*0.0075; lastX = e.clientX; lastY = e.clientY; });
-  canvas.addEventListener('pointerup', () => dragging = false);
+  let dragging = false, moved = false, lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+    if (state.instrument === 'piano' && hitQuads.pianoKeys) {
+      const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+      for (const pk of hitQuads.pianoKeys) {
+        const xs = pk.quad.map(q => q.x), ys = pk.quad.map(q => q.y);
+        if (x >= Math.min(...xs) && x <= Math.max(...xs) && y >= Math.min(...ys) && y <= Math.max(...ys)) {
+          audio.playPianoNote(PIANO_FREQS[pk.idx]);
+          state.pianoKeyPress[pk.idx] = 1.0;
+          dragging = false;
+          return;
+        }
+      }
+    }
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    if (Math.hypot(dx, dy) > 4) moved = true;
+    state.targetYaw -= dx * 0.0085; state.targetPitch += dy * 0.0075;
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
   canvas.addEventListener('wheel', e => { e.preventDefault(); state.targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, state.targetDist * Math.exp(e.deltaY*0.0014))); syncZoomSlider(); }, { passive: false });
 
   function resize() { const dpr = Math.min(window.devicePixelRatio || 1, 2.5); canvas.width = Math.floor(window.innerWidth * dpr); canvas.height = Math.floor(window.innerHeight * dpr); }
