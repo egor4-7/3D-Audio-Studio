@@ -87,8 +87,43 @@
   .brand-title { font-size: 14px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,0.45); }
   .brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; text-shadow: 0 1px 4px rgba(0,0,0,0.45); }
 
-  .controls-strip { display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; padding-bottom: 1px; }
+  .top-accordions {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    flex-wrap: wrap;
+    pointer-events: none;
+  }
+
+  .controls-accordion,
+  .inst-accordion {
+    pointer-events: auto;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    max-width: 100%;
+  }
+
+  .inst-toggle-btn {
+    height: 29px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid rgba(229, 255, 43, 0.4); background: #24201c; color: var(--accent);
+    font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
+    cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  }
+  .inst-toggle-btn .chev { display: inline-block; transition: transform 0.2s ease; font-size: 10px; }
+  .controls-accordion.open .inst-toggle-btn .chev,
+  .inst-accordion.open .inst-toggle-btn .chev,
+  .bottom-dock.open .inst-toggle-btn .chev { transform: rotate(180deg); }
+
+  .controls-strip {
+    display: none; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none;
+    padding: 4px 6px; border-radius: 14px; background: rgba(24, 21, 18, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    max-width: calc(100vw - 20px);
+  }
   .controls-strip::-webkit-scrollbar { display: none; }
+  .controls-accordion.open .controls-strip { display: flex; }
 
   .icon-pill {
     height: 30px; padding: 0 9px; border-radius: 999px;
@@ -109,20 +144,11 @@
   .ico { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
   .ico.fill { fill: currentColor; stroke: none; }
 
-  .inst-accordion { pointer-events: auto; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 5px; max-width: 100%; }
-  .inst-toggle-btn {
-    height: 29px; padding: 0 12px; border-radius: 999px;
-    border: 1px solid rgba(229, 255, 43, 0.4); background: #24201c; color: var(--accent);
-    font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
-    cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
-  }
-  .inst-toggle-btn .chev { display: inline-block; transition: transform 0.2s ease; font-size: 10px; }
-  .inst-accordion.open .inst-toggle-btn .chev { transform: rotate(180deg); }
-
   .switcher-bar {
     display: none; align-items: center; gap: 5px; flex-wrap: wrap; padding: 6px;
     border-radius: 14px; background: rgba(24, 21, 18, 0.94);
     border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    max-width: calc(100vw - 20px);
   }
   .inst-accordion.open .switcher-bar { display: flex; }
 
@@ -140,6 +166,10 @@
   .hotspot.active .hotspot-btn { background: #ffffff; border-color: #ffffff; }
 
   .bottom-dock { position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 25; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+  .bottom-dock .dock-toggle-btn { pointer-events: auto; }
+  .bottom-dock .dock-body { display: none; flex-direction: column; align-items: center; gap: 6px; width: 100%; pointer-events: none; }
+  .bottom-dock.open .dock-body { display: flex; }
+
   .dock-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; width: 100%; max-width: 480px; pointer-events: auto; }
 
   .btn { height: 36px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: #2b2723; color: var(--text); font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); transition: transform 0.14s, background 0.2s, box-shadow 0.2s, border-color 0.2s; flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -159,7 +189,7 @@
   .slider-pill input[type="range"] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 4px; background: rgba(255, 255, 255, 0.22); border-radius: 999px; outline: none; }
   .slider-pill input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(229, 255, 43, 0.6); cursor: pointer; }
 
-  .drawer { position: fixed; top: 106px; right: 10px; width: min(340px, calc(100vw - 20px)); max-height: calc(100vh - 235px); overflow-y: auto; background: #1d1a17; border: 1px solid var(--panel-border); border-radius: 18px; padding: 14px; z-index: 35; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72); display: none; flex-direction: column; gap: 10px; }
+  .drawer { position: fixed; top: 118px; right: 10px; width: min(340px, calc(100vw - 20px)); max-height: calc(100vh - 245px); overflow-y: auto; background: #1d1a17; border: 1px solid var(--panel-border); border-radius: 18px; padding: 14px; z-index: 35; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72); display: none; flex-direction: column; gap: 10px; }
   .drawer.open { display: flex; }
   .drawer-row { display: flex; flex-direction: column; gap: 5px; }
   .drawer-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 700; }
@@ -191,7 +221,7 @@
   .info-card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
   .info-meta { font-size: 11px; color: var(--muted); padding: 8px 10px; border-radius: 12px; background: #282420; border: 1px solid rgba(255, 255, 255, 0.1); }
 
-  .toast { position: fixed; top: 108px; left: 50%; transform: translateX(-50%) translateY(-10px); background: #221f1c; border: 1px solid rgba(229, 255, 43, 0.4); color: var(--text); padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; z-index: 45; opacity: 0; pointer-events: none; transition: opacity 0.22s, transform 0.22s; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+  .toast { position: fixed; top: 118px; left: 50%; transform: translateX(-50%) translateY(-10px); background: #221f1c; border: 1px solid rgba(229, 255, 43, 0.4); color: var(--text); padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; z-index: 45; opacity: 0; pointer-events: none; transition: opacity 0.22s, transform 0.22s; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   #mp3-input { display: none; }
@@ -211,37 +241,44 @@
     </div>
   </div>
 
-  <div class="controls-strip" id="controls-strip">
-    <button class="icon-pill offline-btn" id="btn-offline" title="Режим работы из кэша">
-      <span class="offline-dot"></span>
-      <span id="btn-offline-text">Офлайн</span>
-    </button>
-    <button class="icon-pill info-btn" id="btn-info" title="Когда нужен интернет и как работает кэш">i</button>
-    <button class="icon-pill rec-pill" id="btn-rec-top" title="Записать игру на кассету МК-60">
-      <svg class="ico fill" id="rec-top-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>
-      <span id="rec-top-text">ЗАП</span>
-    </button>
-    <button class="icon-pill mp3-btn" id="btn-mp3" title="Загрузить свой MP3">
-      <svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-      <span>MP3</span>
-    </button>
-    <button class="icon-pill info-btn" id="btn-settings" title="Параметры, фон, метроном и FAQ">
-      <svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-    </button>
-    <button class="icon-pill" id="btn-reset" title="Общий вид 360°">360°</button>
-  </div>
+  <div class="top-accordions">
+    <div class="controls-accordion open" id="controls-accordion">
+      <button type="button" class="inst-toggle-btn" id="controls-toggle-btn" title="Скрыть или показать 6 кнопок управления">
+        <span>Панель управления</span>
+        <span class="chev">▾</span>
+      </button>
+      <div class="controls-strip" id="controls-strip">
+        <button class="icon-pill offline-btn" id="btn-offline" title="Режим работы из кэша">
+          <span id="btn-offline-text">Офлайн</span>
+        </button>
+        <button class="icon-pill info-btn" id="btn-info" title="Когда нужен интернет и как работает кэш">i</button>
+        <button class="icon-pill rec-pill" id="btn-rec-top" title="Записать игру на кассету МК-60">
+          <svg class="ico fill" id="rec-top-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>
+          <span id="rec-top-text">ЗАП</span>
+        </button>
+        <button class="icon-pill mp3-btn" id="btn-mp3" title="Загрузить свой MP3">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>MP3</span>
+        </button>
+        <button class="icon-pill info-btn" id="btn-settings" title="Параметры, фон, метроном и FAQ">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        </button>
+        <button class="icon-pill" id="btn-reset" title="Общий вид 360°">360°</button>
+      </div>
+    </div>
 
-  <div class="inst-accordion" id="inst-accordion">
-    <button type="button" class="inst-toggle-btn" id="inst-toggle-btn">
-      <span>Игральные инструменты</span>
-      <span class="chev">▾</span>
-    </button>
-    <div class="switcher-bar" id="switcher-bar">
-      <button class="inst-tab active" data-inst="tape">Магнитофон 302</button>
-      <button class="inst-tab" data-inst="vinyl">Винил</button>
-      <button class="inst-tab" data-inst="guitar">Гитара Stairtone</button>
-      <button class="inst-tab" data-inst="marshall">Колонка Marshall</button>
-      <button class="inst-tab" data-inst="piano">Рояль Yamaha</button>
+    <div class="inst-accordion" id="inst-accordion">
+      <button type="button" class="inst-toggle-btn" id="inst-toggle-btn">
+        <span>Игральные инструменты</span>
+        <span class="chev">▾</span>
+      </button>
+      <div class="switcher-bar" id="switcher-bar">
+        <button class="inst-tab active" data-inst="tape">Магнитофон 302</button>
+        <button class="inst-tab" data-inst="vinyl">Винил</button>
+        <button class="inst-tab" data-inst="guitar">Гитара Stairtone</button>
+        <button class="inst-tab" data-inst="marshall">Колонка Marshall</button>
+        <button class="inst-tab" data-inst="piano">Рояль Yamaha</button>
+      </div>
     </div>
   </div>
 </div>
@@ -295,20 +332,12 @@
     <input type="range" id="rng-bpm" min="60" max="180" value="110">
   </div>
   <div class="drawer-actions">
-    <button class="btn compact" id="btn-metro-toggle">
-      <span id="btn-metro-label">Метроном: ВЫКЛ</span>
-    </button>
-    <button class="btn compact" id="btn-cable-toggle">
-      <span id="btn-cable-label">Кабель 6.3: ВЫКЛ</span>
-    </button>
+    <button class="btn compact" id="btn-metro-toggle"><span id="btn-metro-label">Метроном: ВЫКЛ</span></button>
+    <button class="btn compact" id="btn-cable-toggle"><span id="btn-cable-label">Кабель 6.3: ВЫКЛ</span></button>
   </div>
   <div class="drawer-actions">
-    <button class="btn compact" id="btn-od-toggle">
-      <span id="btn-od-label">Overdrive: ВЫКЛ</span>
-    </button>
-    <button class="btn compact" id="btn-load-side">
-      <span>Загрузить MP3</span>
-    </button>
+    <button class="btn compact" id="btn-od-toggle"><span id="btn-od-label">Overdrive: ВЫКЛ</span></button>
+    <button class="btn compact" id="btn-load-side"><span>Загрузить MP3</span></button>
   </div>
   <div class="drawer-actions">
     <button class="btn compact" id="btn-rew"><span>◀◀ Назад</span></button>
@@ -337,55 +366,51 @@
 <div class="toast" id="toast">3D-студия v2 готова • Вращайте на 360°</div>
 <input type="file" id="mp3-input" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac">
 
-<div class="bottom-dock" id="bottom-dock">
-  <div class="dock-row" id="dock-chords-row" style="display:none;">
-    <div class="chord-bar" id="chord-bar">
-      <button class="chord-pill active" data-chord="NONE">Выкл</button>
-      <button class="chord-pill" data-chord="Am">Am</button>
-      <button class="chord-pill" data-chord="C">C</button>
-      <button class="chord-pill" data-chord="G">G</button>
-      <button class="chord-pill" data-chord="Em">Em</button>
-      <button class="chord-pill" data-chord="Dm">Dm</button>
+<div class="bottom-dock open" id="bottom-dock">
+  <button type="button" class="inst-toggle-btn dock-toggle-btn" id="dock-toggle-btn" title="Скрыть или показать нижние кнопки">
+    <span>Управление</span>
+    <span class="chev">▾</span>
+  </button>
+
+  <div class="dock-body" id="dock-body">
+    <div class="dock-row" id="dock-chords-row" style="display:none;">
+      <div class="chord-bar" id="chord-bar">
+        <button class="chord-pill active" data-chord="NONE">Выкл</button>
+        <button class="chord-pill" data-chord="Am">Am</button>
+        <button class="chord-pill" data-chord="C">C</button>
+        <button class="chord-pill" data-chord="G">G</button>
+        <button class="chord-pill" data-chord="Em">Em</button>
+        <button class="chord-pill" data-chord="Dm">Dm</button>
+      </div>
     </div>
-  </div>
 
-  <!-- Ряд 1: строго 3 кнопки -->
-  <div class="dock-row" id="dock-main-row">
-    <button class="btn primary" id="btn-play">
-      <svg class="ico fill" id="btn-play-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-      <span id="btn-play-label">Пуск</span>
-    </button>
-    <button class="btn" id="btn-secondary">
-      <span id="btn-sec-label">Крышка</span>
-    </button>
-    <button class="btn" id="btn-tertiary">
-      <span id="btn-ter-label">Тонарм</span>
-    </button>
-  </div>
-
-  <!-- Ряд 2: 2 кнопки (доп. действие + ракурс/сторона) -->
-  <div class="dock-row" id="dock-sub-row">
-    <button class="btn compact" id="btn-piano-cam" style="display:none;">
-      <span id="btn-piano-cam-label">Игра сверху</span>
-    </button>
-    <button class="btn compact side-btn" id="btn-quaternary" style="display:none;">
-      <span id="btn-quat-label">A</span>
-    </button>
-  </div>
-
-  <!-- Ряд 3: слайдеры VOL и ZOOM -->
-  <div class="dock-row">
-    <div class="slider-pill" title="Громкость со щелчками">
-      <span class="tag">VOL</span>
-      <button id="vol-down" aria-label="Тише">−</button>
-      <input type="range" id="bottom-vol" min="0" max="100" value="75" aria-label="Громкость">
-      <button id="vol-up" aria-label="Громче">+</button>
+    <div class="dock-row" id="dock-main-row">
+      <button class="btn primary" id="btn-play">
+        <svg class="ico fill" id="btn-play-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span id="btn-play-label">Пуск</span>
+      </button>
+      <button class="btn" id="btn-secondary"><span id="btn-sec-label">Крышка</span></button>
+      <button class="btn" id="btn-tertiary"><span id="btn-ter-label">Тонарм</span></button>
     </div>
-    <div class="slider-pill" title="Макро / Миниатюра зум">
-      <span class="tag">ZOOM</span>
-      <button id="zoom-out" aria-label="Уменьшить">−</button>
-      <input type="range" id="bottom-zoom" min="5" max="100" value="65" aria-label="Масштаб">
-      <button id="zoom-in" aria-label="Приблизить">+</button>
+
+    <div class="dock-row" id="dock-sub-row">
+      <button class="btn compact" id="btn-piano-cam" style="display:none;"><span id="btn-piano-cam-label">Игра сверху</span></button>
+      <button class="btn compact side-btn" id="btn-quaternary" style="display:none;"><span id="btn-quat-label">A</span></button>
+    </div>
+
+    <div class="dock-row">
+      <div class="slider-pill" title="Громкость со щелчками">
+        <span class="tag">VOL</span>
+        <button id="vol-down" aria-label="Тише">−</button>
+        <input type="range" id="bottom-vol" min="0" max="100" value="75" aria-label="Громкость">
+        <button id="vol-up" aria-label="Громче">+</button>
+      </div>
+      <div class="slider-pill" title="Макро / Миниатюра зум">
+        <span class="tag">ZOOM</span>
+        <button id="zoom-out" aria-label="Уменьшить">−</button>
+        <input type="range" id="bottom-zoom" min="5" max="100" value="65" aria-label="Масштаб">
+        <button id="zoom-in" aria-label="Приблизить">+</button>
+      </div>
     </div>
   </div>
 </div>
@@ -680,7 +705,8 @@
     yaw: -0.22, pitch: 0.62, dist: 6.8, target: [0, 0, 0],
     targetYaw: -0.22, targetPitch: 0.62, targetDist: 6.8, targetFocus: [0, 0, 0],
     doorOpen: 0, targetDoor: 0, cassetteOut: 0, targetCassetteOut: 0, cassetteFlip: 0, targetFlip: 0,
-    reelAngle: 0, vinylLidOpen: 1, targetVinylLid: 1, vinylAngle: 0, vinylArm: 0, targetVinylArm: 0,
+    handleOut: 0, targetHandle: 0, reelAngle: 0, activeKey: -1, keyPress: [0,0,0,0,0,0],
+    vinylLidOpen: 1, targetVinylLid: 1, vinylAngle: 0, vinylArm: 0, targetVinylArm: 0,
     stringVib: [0,0,0,0,0,0], marshallPower: true,
     pianoLidOpen: 1, targetPianoLid: 1, pianoKeyPress: new Array(14).fill(0), pianoDemoKey: -1
   };
@@ -771,15 +797,46 @@
     g.fillStyle = '#e5cfa8'; g.font = 'italic bold 36px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Crosley', w/2, h/2 + 2);
   }).tex;
 
-  const topGrillTex = createCanvasTexture(1024, 512, (g, w, h) => { g.fillStyle = '#5a3623'; g.fillRect(0,0,w,h); }).tex;
-  const frontPanelTex = createCanvasTexture(1024, 256, (g, w, h) => { g.fillStyle = '#d4cfc6'; g.fillRect(0,0,w,h); }).tex;
+  const topGrillTex = createCanvasTexture(1024, 512, (g, w, h) => {
+    g.fillStyle = '#5a3623'; g.fillRect(0, 0, w, h);
+    for (let y = 18; y < h-14; y += 11) { g.fillStyle = '#29160d'; g.fillRect(24, y, w-48, 5); g.fillStyle = '#6c422c'; g.fillRect(24, y+5, w-48, 2); }
+    g.fillStyle = '#e3dfd7'; g.fillRect(585, 118, 378, 42); g.fillStyle = '#1f1c1a'; g.fillRect(593, 125, 362, 28);
+    g.fillStyle = '#f5f2eb'; g.font = 'bold 17px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('E L E K T R O N I K A  -  3 0 2', 774, 140);
+  }).tex;
+
+  const frontPanelTex = createCanvasTexture(1024, 256, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#dcd8d0'); bg.addColorStop(1, '#c6c1b8');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = '#5a534c'; g.lineWidth = 4; g.strokeRect(6, 6, w-12, h-12);
+    g.fillStyle = '#2d2824'; g.font = 'bold 16px sans-serif'; g.textAlign = 'center'; g.fillText('VOLUME', 138, 32); g.fillText('TIMBRE', 292, 32); g.fillText('RECORDING CONTROL', 462, 226);
+  }).tex;
+
   const meterObj = createCanvasTexture(256, 128, () => {});
+  function updateMeterTexture(vu) {
+    const g = meterObj.ctx; g.fillStyle = '#f6ecd2'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#489c62'; g.fillRect(22, 42, 134, 18); g.fillStyle = '#d94538'; g.fillRect(156, 42, 78, 18);
+    const angle = -0.58 + Math.min(1, vu) * 1.18; g.strokeStyle = '#1a1614'; g.lineWidth = 4; g.beginPath(); g.moveTo(128, 124); g.lineTo(128 + Math.sin(angle)*96, 124 - Math.cos(angle)*96); g.stroke();
+    gl.bindTexture(gl.TEXTURE_2D, meterObj.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, meterObj.canvas);
+  }
+
   const cassetteLabelObj = createCanvasTexture(512, 320, () => {});
-  const doorWindowTex = createCanvasTexture(512, 320, (g, w, h) => { g.fillStyle = '#d6d2ca'; g.fillRect(0,0,w,h); }).tex;
+  let lastLabelKey = '';
+  function updateCassetteLabel(side, title, artist) {
+    const key = `${side}|${title}|${artist}`; if (key === lastLabelKey) return; lastLabelKey = key;
+    const g = cassetteLabelObj.ctx; g.fillStyle = '#efe7d6'; g.fillRect(0, 0, 512, 320); g.fillStyle = '#d9532f'; g.fillRect(0, 0, 512, 68);
+    g.fillStyle = '#1f1c1a'; g.fillRect(24, 14, 42, 42); g.fillStyle = '#e5ff2b'; g.font = 'bold 28px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(side, 45, 36);
+    g.fillStyle = '#ffffff'; g.font = 'bold 22px sans-serif'; g.textAlign = 'left'; g.fillText('МК-60  •  СТЕРЕО', 84, 36);
+    g.fillStyle = '#191d22'; g.fillRect(88, 96, 336, 118); g.fillStyle = '#221e1b'; g.font = 'bold 21px sans-serif'; g.textAlign = 'center'; g.fillText((title||'Мелодия маяка').slice(0,30), 256, 248);
+    gl.bindTexture(gl.TEXTURE_2D, cassetteLabelObj.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cassetteLabelObj.canvas);
+  }
+
+  const doorWindowTex = createCanvasTexture(512, 320, (g, w, h) => {
+    g.fillStyle = '#d6d2ca'; g.fillRect(0, 0, w, h); g.clearRect(34, 28, w-68, h-98); g.fillStyle = 'rgba(205, 225, 242, 0.24)'; g.fillRect(34, 28, w-68, h-98);
+    g.strokeStyle = '#6e6860'; g.lineWidth = 4; g.strokeRect(34, 28, w-68, h-98); g.fillStyle = '#25211e'; g.font = 'bold 18px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CASSETTE TAPE   RECORDER', w*0.5, h-34);
+  }).tex;
+
   const guitarRosetteTex = createCanvasTexture(512, 512, (g, w, h) => { g.fillStyle = '#141416'; g.fillRect(0,0,w,h); g.beginPath(); g.arc(w/2,h/2,165,0,Math.PI*2); g.fillStyle='#4e3520'; g.fill(); }).tex;
-  const guitarHeadTex = createCanvasTexture(256, 512, (g, w, h) => { g.fillStyle = '#121214'; g.fillRect(0,0,w,h); }).tex;
-  const marshallGrillTex = createCanvasTexture(1024, 512, (g, w, h) => { g.fillStyle = '#1b1918'; g.fillRect(0,0,w,h); g.strokeStyle='#c9a66b'; g.lineWidth=12; g.strokeRect(18,18,w-36,h-36); }).tex;
-  const marshallTopPlateTex = createCanvasTexture(1024, 256, (g, w, h) => { g.fillStyle = '#d4b57b'; g.fillRect(0,0,w,h); }).tex;
+  const guitarHeadTex = createCanvasTexture(256, 512, (g, w, h) => { g.fillStyle = '#121214'; g.fillRect(0,0,w,h); g.fillStyle='#f2efe9'; g.font='italic bold 36px Georgia, serif'; g.textAlign='center'; g.fillText('Stairtone', w/2, 76); }).tex;
+  const marshallGrillTex = createCanvasTexture(1024, 512, (g, w, h) => { g.fillStyle = '#1b1918'; g.fillRect(0,0,w,h); g.strokeStyle='#c9a66b'; g.lineWidth=12; g.strokeRect(18,18,w-36,h-36); g.fillStyle='#e2cfa3'; g.font='italic bold 96px Georgia, serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('Marshall', w/2, h*0.52); }).tex;
+  const marshallTopPlateTex = createCanvasTexture(1024, 256, (g, w, h) => { g.fillStyle = '#d4b57b'; g.fillRect(0,0,w,h); g.strokeStyle='#5e4a28'; g.lineWidth=6; g.strokeRect(8,8,w-16,h-16); }).tex;
   const yamahaLogoTex = createCanvasTexture(512, 128, (g, w, h) => { g.fillStyle = '#0e0e10'; g.fillRect(0,0,w,h); g.fillStyle='#dfc388'; g.font='bold 34px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('Y A M A H A', w/2, h/2); }).tex;
 
   function drawMesh(mesh, modelMat, color, tex = null, spec = 0.25) {
@@ -804,22 +861,25 @@
 
   function renderVinylTurntable(I) {
     drawMesh(boxMesh, Mat4.scale(I, 2.75, 0.56, 2.05), [0.43, 0.28, 0.19, 1], null, 0.28);
+    [[-1.12,-0.80],[1.12,-0.80],[-1.12,0.80],[1.12,0.80]].forEach(([fx,fz]) => drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, fx, -0.32, fz), 0.18, 0.12, 0.18), [0.08,0.08,0.09,1], null, 0.3));
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, 0, -0.02, 1.032), 2.55, 0.44, 0.02), [1, 1, 1, 1], vinylFrontTex, 0.22);
     drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, -0.22, 0.31, 0.0), 1.72, 0.06, 1.72), [0.16, 0.16, 0.18, 1], null, 0.65);
     const discM = Mat4.rotateY(Mat4.translate(I, -0.22, 0.355, 0.0), -state.vinylAngle);
     drawMesh(cylMesh, Mat4.scale(discM, 1.64, 0.026, 1.64), [1, 1, 1, 1], vinylDiscTex, 0.85);
+    drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, -0.22, 0.39, 0.0), 0.045, 0.08, 0.045), [0.85, 0.85, 0.88, 1], null, 0.9);
     drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, 0.88, 0.34, -0.58), 0.28, 0.14, 0.28), [0.10, 0.10, 0.12, 1], null, 0.6);
 
-    const parkedAngle = 0.28;
-    const playingAngle = -0.52;
+    const parkedAngle = 0.28, playingAngle = -0.52;
     const armAngle = parkedAngle + state.vinylArm * (playingAngle - parkedAngle);
     let arm = Mat4.translate(I, 0.88, 0.43, -0.58);
     arm = Mat4.rotateY(arm, armAngle);
     arm = Mat4.rotateX(arm, -(1 - state.vinylArm) * 0.08);
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(arm, 0, 0, 0.52), 0.032, 0.032, 1.18), [0.18, 0.18, 0.20, 1], null, 0.85);
+    drawMesh(cylMesh, Mat4.scale(Mat4.rotateX(Mat4.translate(arm, 0, 0, -0.12), Math.PI/2), 0.11, 0.12, 0.11), [0.22, 0.22, 0.24, 1], null, 0.8);
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(arm, -0.02, -0.03, 1.10), 0.10, 0.06, 0.18), [0.09, 0.09, 0.11, 1], null, 0.55);
 
     [0.24, 0.48, 0.72].forEach(kz => drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, 1.06, 0.33, kz), 0.13, 0.12, 0.13), [0.12, 0.12, 0.14, 1], null, 0.7));
+    [-0.85, 0.85].forEach(hx => drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, hx, 0.30, -1.00), 0.14, 0.08, 0.09), [0.10,0.10,0.12,1], null, 0.7));
     let lid = Mat4.translate(I, 0, 0.31, -1.01); lid = Mat4.rotateX(lid, -state.vinylLidOpen * 1.18); lid = Mat4.translate(lid, 0, 0.16, 1.01);
     drawMesh(boxMesh, Mat4.scale(lid, 2.74, 0.32, 2.04), [0.18, 0.18, 0.20, 0.28], null, 0.9);
   }
@@ -827,10 +887,36 @@
   function renderTapeRecorder(I) {
     drawMesh(boxMesh, Mat4.scale(I, 3.40, 0.56, 2.36), [0.30, 0.17, 0.11, 1], null, 0.18);
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, 0, 0.285, -0.34), 3.32, 0.02, 1.56), [1, 1, 1, 1], topGrillTex, 0.22);
+    const hExt = state.handleOut * 0.36;
+    drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, -1.56, -0.14, 1.22+hExt*0.5), 0.07, 0.08, 0.18+hExt), [0.76,0.74,0.71,1], null, 0.65);
+    drawMesh(boxMesh, Mat4.scale(Mat4.translate(I,  1.56, -0.14, 1.22+hExt*0.5), 0.07, 0.08, 0.18+hExt), [0.76,0.74,0.71,1], null, 0.65);
+    drawMesh(boxMesh, Mat4.scale(Mat4.translate(I,  0.00, -0.14, 1.31+hExt), 3.20, 0.07, 0.08), [0.88,0.86,0.83,1], null, 0.80);
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, 0, 0.292, 0.80), 3.28, 0.026, 0.70), [1, 1, 1, 1], frontPanelTex, 0.38);
+
+    const volAngle = -Math.PI*0.72 + audio.volume*Math.PI*1.44, toneAngle = -Math.PI*0.72 + audio.timbre*Math.PI*1.44;
+    [{ x: -1.24, ang: volAngle }, { x: -0.74, ang: toneAngle }].forEach(k => {
+      const kBase = Mat4.rotateY(Mat4.translate(I, k.x, 0.36, 0.80), -k.ang);
+      drawMesh(cylMesh, Mat4.scale(kBase, 0.32, 0.13, 0.32), [0.80,0.78,0.75,1], null, 0.55);
+      drawMesh(boxMesh, Mat4.scale(Mat4.translate(kBase, 0, 0.085, 0), 0.055, 0.05, 0.30), [0.64,0.62,0.59,1], null, 0.60);
+    });
+
+    updateMeterTexture(audio.getVuLevel());
+    drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, -0.16, 0.308, 0.80), 0.52, 0.016, 0.26), [0.22,0.20,0.18,1], null, 0.2);
+    drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, -0.16, 0.318, 0.80), 0.46, 0.008, 0.21), [1,1,1,1], meterObj.tex, 0.15);
+
+    for (let k = 0; k < 6; k++) {
+      const kx = 0.42 + k*0.20, press = (k===0 && audio.isRecording) ? 1.0 : state.keyPress[k];
+      let km = Mat4.translate(I, kx, 0.335, 0.63); km = Mat4.rotateX(km, press*0.22); km = Mat4.translate(km, 0, -press*0.025, 0.20);
+      drawMesh(boxMesh, Mat4.scale(km, 0.182, 0.075, 0.38), [0.87,0.85,0.82,1], null, 0.52);
+      if (k===0 || k===5) drawMesh(cylMesh, Mat4.scale(Mat4.translate(km, 0, 0.04, 0.11), 0.06, 0.008, 0.06), k===0 ? [0.92,0.20,0.15,1] : [0.16,0.48,0.84,1], null, 0.2);
+    }
+
     const liftY = 0.34 + state.doorOpen*0.12 + state.cassetteOut*0.52, outZ = -0.06 + state.cassetteOut*1.48;
+    const activeSide = Math.cos(state.cassetteFlip) >= 0 ? audio.side : (audio.side === 'A' ? 'B' : 'A'), tr = audio.tracks[activeSide];
+    updateCassetteLabel(activeSide, tr.title, tr.artist);
     let cm = Mat4.rotateZ(Mat4.translate(I, 0.86, liftY, outZ), state.cassetteFlip);
     drawMesh(boxMesh, Mat4.scale(cm, 1.02, 0.11, 0.65), [0.15,0.14,0.13,1], null, 0.35);
+    drawMesh(boxMesh, Mat4.scale(Mat4.translate(cm, 0, 0.058, -0.02), 0.90, 0.006, 0.52), [1,1,1,1], cassetteLabelObj.tex, 0.15);
     let dm = Mat4.translate(I, 0.86, 0.36, -0.45); dm = Mat4.rotateX(dm, -state.doorOpen*0.94); dm = Mat4.translate(dm, 0, 0.03, 0.39);
     drawMesh(boxMesh, Mat4.scale(dm, 1.18, 0.035, 0.78), [1,1,1,0.92], doorWindowTex, 0.45);
   }
@@ -841,7 +927,20 @@
     drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, 0.0, 0.0, -0.42), 1.10, 0.38, 0.75), bodyCol, null, 0.65);
     drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, 0, 0.192, -0.55), 0.56, 0.006, 0.56), [1,1,1,1], guitarRosetteTex, 0.25);
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, 0, 0.14, 0.72), 0.25, 0.12, 1.94), [0.08,0.08,0.09,1], null, 0.5);
-    if (audio.cableConnected) drawMesh(cylMesh, Mat4.scale(Mat4.rotateZ(Mat4.translate(I, 0.54, 0.0, -1.36), -Math.PI/2), 0.07, 0.22, 0.07), [0.86, 0.73, 0.44, 1], null, 0.9);
+    drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, 0, 0.205, 0.72), 0.26, 0.018, 1.94), [0.12,0.09,0.08,1], null, 0.35);
+    for (let f = 1; f <= 19; f++) {
+      const fz = 1.66 - Math.pow(f / 20, 0.86) * 1.92;
+      drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, 0, 0.216, fz), 0.256, 0.008, 0.010), [0.85,0.83,0.78,1], null, 0.85);
+    }
+    const headMat = Mat4.rotateX(Mat4.translate(I, 0, 0.16, 1.92), -0.18);
+    drawMesh(boxMesh, Mat4.scale(headMat, 0.34, 0.06, 0.52), [1,1,1,1], guitarHeadTex, 0.65);
+    for (let side = -1; side <= 1; side += 2) {
+      for (let p = 0; p < 3; p++) {
+        drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, side*0.11, 0.20, 1.79+p*0.13), 0.036, 0.04, 0.036), [0.85,0.83,0.78,1], null, 0.85);
+      }
+    }
+    const jackShift = audio.cableConnected ? 0.0 : 0.14;
+    drawMesh(cylMesh, Mat4.scale(Mat4.rotateZ(Mat4.translate(I, 0.48+jackShift, 0.0, -1.36), -Math.PI/2), 0.06, 0.16, 0.06), [0.85,0.72,0.42,1], null, 0.9);
     for (let s = 0; s < 6; s++) {
       const sx = -0.105 + s*0.042, vib = Math.sin(performance.now()*0.08+s)*state.stringVib[s]*0.012;
       drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, sx+vib, 0.232, 0.26), 0.012-s*0.0012, 0.012-s*0.0012, 2.82), s<4 ? [0.8,0.55,0.36,1] : [0.88,0.89,0.92,1], null, 0.9);
@@ -850,9 +949,17 @@
 
   function renderMarshallSpeaker(I) {
     drawMesh(boxMesh, Mat4.scale(I, 2.60, 1.48, 1.38), [0.09,0.09,0.10,1], null, 0.35);
+    [[-1.05,-0.45],[1.05,-0.45],[-1.05,0.45],[1.05,0.45]].forEach(([fx,fz]) => drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, fx, -0.78, fz), 0.22, 0.10, 0.22), [0.05,0.05,0.05,1], null, 0.2));
     const punch = audio.getVuLevel() * 0.018;
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, 0, 0.02, 0.695+punch), 2.42, 1.30, 0.03), [1,1,1,1], marshallGrillTex, 0.25);
     drawMesh(boxMesh, Mat4.scale(Mat4.translate(I, 0, 0.745, -0.06), 1.92, 0.02, 0.46), [1,1,1,1], marshallTopPlateTex, 0.72);
+    const vals = [audio.volume, audio.bass, audio.timbre];
+    [-0.36,-0.06,0.24].forEach((kx, idx) => {
+      const km = Mat4.rotateY(Mat4.translate(I, kx, 0.83, -0.06), -(-Math.PI*0.72 + vals[idx]*Math.PI*1.44));
+      drawMesh(cylMesh, Mat4.scale(km, 0.21, 0.16, 0.21), [0.84,0.71,0.44,1], null, 0.85);
+    });
+    drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, 0.52, 0.76, 0.06), 0.035, 0.015, 0.035), audio.overdrive ? [0.90,1.0,0.17,1] : [0.2,0.2,0.15,1], null, 0.2);
+    drawMesh(cylMesh, Mat4.scale(Mat4.translate(I, 0.74, 0.76, 0.06), 0.04, 0.015, 0.04), state.marshallPower ? [1.0,0.18,0.12,1] : [0.25,0.1,0.1,1], null, 0.2);
   }
 
   function renderYamahaPiano(I) {
@@ -905,7 +1012,7 @@
       if (!scr.visible) { el.style.opacity = '0'; return; }
       el.style.opacity = '1';
       el.style.left = `${Math.max(72, Math.min(vw - 72, scr.x))}px`;
-      el.style.top = `${Math.max(145, Math.min(vh - dockHeight - 12, scr.y - 12))}px`;
+      el.style.top = `${Math.max(155, Math.min(vh - dockHeight - 12, scr.y - 12))}px`;
     });
   }
 
@@ -927,8 +1034,28 @@
     positionHotspots();
   }
 
+  // Сворачивание верхних и нижних панелей с сохранением в localStorage
+  const controlsAccordion = document.getElementById('controls-accordion');
+  const controlsToggleBtn = document.getElementById('controls-toggle-btn');
+  if (localStorage.getItem('studio_v2_controls_open') === '0') controlsAccordion.classList.remove('open');
+  controlsToggleBtn.addEventListener('click', () => {
+    const open = controlsAccordion.classList.toggle('open');
+    localStorage.setItem('studio_v2_controls_open', open ? '1' : '0');
+    audio.playMechanicalClick(1220, 0.12, 0.015);
+  });
+
   const instAccordion = document.getElementById('inst-accordion');
   document.getElementById('inst-toggle-btn').addEventListener('click', () => instAccordion.classList.toggle('open'));
+
+  const bottomDock = document.getElementById('bottom-dock');
+  const dockToggleBtn = document.getElementById('dock-toggle-btn');
+  if (localStorage.getItem('studio_v2_dock_open') === '0') bottomDock.classList.remove('open');
+  dockToggleBtn.addEventListener('click', () => {
+    const open = bottomDock.classList.toggle('open');
+    localStorage.setItem('studio_v2_dock_open', open ? '1' : '0');
+    audio.playMechanicalClick(1180, 0.12, 0.015);
+    positionHotspots();
+  });
 
   function switchInstrument(instKey) {
     if (audio.mode === 'PLAY' && !audio.isRecording) audio.stop(false);
@@ -1023,12 +1150,12 @@
   }
 
   btnPlay.addEventListener('click', () => {
-    if (audio.mode === 'PLAY') { audio.stop(true); if (state.instrument === 'vinyl') state.targetVinylArm = 0; }
-    else { if (state.instrument === 'vinyl') state.targetVinylArm = 1; audio.play(state.instrument); }
+    if (audio.mode === 'PLAY') { audio.stop(true); if (state.instrument === 'vinyl') state.targetVinylArm = 0; state.activeKey = 4; }
+    else { if (state.instrument === 'vinyl') state.targetVinylArm = 1; audio.play(state.instrument); state.activeKey = 3; }
     syncUI();
   });
   btnSecondary.addEventListener('click', () => {
-    if (state.instrument === 'tape') state.targetDoor = state.targetDoor > 0.5 ? 0 : 1;
+    if (state.instrument === 'tape') { state.targetDoor = state.targetDoor > 0.5 ? 0 : 1; state.activeKey = 5; }
     else if (state.instrument === 'vinyl') state.targetVinylLid = state.targetVinylLid > 0.5 ? 0 : 1;
     else if (state.instrument === 'guitar') [82.41,110,146.83,196,246.94,329.63].forEach((f,i)=>setTimeout(()=>{audio.pluckGuitarString(f);state.stringVib[i]=1;},i*48));
     else if (state.instrument === 'marshall') state.marshallPower = !state.marshallPower;
@@ -1120,20 +1247,38 @@
   document.getElementById('btn-metro-toggle').addEventListener('click', () => { const on = audio.toggleMetronome(); document.getElementById('btn-metro-label').textContent = `Метроном: ${on ? 'ВКЛ' : 'ВЫКЛ'}`; });
   document.getElementById('btn-cable-toggle').addEventListener('click', () => { audio.setCableConnected(!audio.cableConnected); syncUI(); });
   document.getElementById('btn-od-toggle').addEventListener('click', () => { audio.setOverdrive(!audio.overdrive); syncUI(); });
-  document.getElementById('btn-rew').addEventListener('click', () => { audio.rewind(-1); syncUI(); });
-  document.getElementById('btn-ff').addEventListener('click', () => { audio.rewind(1); syncUI(); });
+  document.getElementById('btn-rew').addEventListener('click', () => { audio.rewind(-1); state.activeKey = 1; syncUI(); });
+  document.getElementById('btn-ff').addEventListener('click', () => { audio.rewind(1); state.activeKey = 2; syncUI(); });
   const mp3Input = document.getElementById('mp3-input');
   document.getElementById('btn-mp3').addEventListener('click', () => mp3Input.click());
   document.getElementById('btn-load-side').addEventListener('click', () => mp3Input.click());
   mp3Input.addEventListener('change', async e => { const f = e.target.files?.[0]; if (f) { const info = await audio.loadAudioFile(f); showToast(`Загружено: ${info.title}`); syncUI(); mp3Input.value = ''; } });
 
-  document.getElementById('btn-info').addEventListener('click', () => document.getElementById('info-modal').classList.add('open'));
+  const btnOffline = document.getElementById('btn-offline');
+  const btnOfflineText = document.getElementById('btn-offline-text');
+  const infoCacheStatus = document.getElementById('info-cache-status');
+  let strictOffline = localStorage.getItem('studio_strict_offline') === '1';
+  let swRegistered = false;
+  async function refreshOfflineState() {
+    let cacheCount = 0;
+    if ('caches' in window) { try { cacheCount = (await caches.keys()).length; } catch (_) {} }
+    btnOffline.classList.toggle('cached', swRegistered || cacheCount > 0);
+    btnOffline.classList.toggle('strict-on', strictOffline);
+    btnOfflineText.textContent = strictOffline ? 'Кэш ВКЛ' : 'Офлайн';
+    if (infoCacheStatus) infoCacheStatus.textContent = `Service Worker: ${swRegistered ? 'активен' : 'не активен'} • Кэшей: ${cacheCount} • Строго из кэша: ${strictOffline ? 'включена' : 'выключена'}`;
+  }
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').then(r => { swRegistered = Boolean(r); refreshOfflineState(); }).catch(() => refreshOfflineState()));
+  }
+  btnOffline.addEventListener('click', async () => { strictOffline = !strictOffline; localStorage.setItem('studio_strict_offline', strictOffline ? '1' : '0'); await refreshOfflineState(); showToast(strictOffline ? 'Включён режим из кэша' : 'Обычный режим'); });
+
+  document.getElementById('btn-info').addEventListener('click', async () => { await refreshOfflineState(); document.getElementById('info-modal').classList.add('open'); });
   document.getElementById('btn-info-close').addEventListener('click', () => document.getElementById('info-modal').classList.remove('open'));
   document.getElementById('btn-info-ok').addEventListener('click', () => document.getElementById('info-modal').classList.remove('open'));
 
-  let dragging = false, moved = false, lastX = 0, lastY = 0;
+  let dragging = false, lastX = 0, lastY = 0;
   canvas.addEventListener('pointerdown', e => {
-    dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY;
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
     canvas.setPointerCapture(e.pointerId);
     if (state.instrument === 'piano' && hitQuads.pianoKeys) {
       const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
@@ -1150,9 +1295,7 @@
   });
   canvas.addEventListener('pointermove', e => {
     if (!dragging) return;
-    const dx = e.clientX - lastX, dy = e.clientY - lastY;
-    if (Math.hypot(dx, dy) > 4) moved = true;
-    state.targetYaw -= dx * 0.0085; state.targetPitch += dy * 0.0075;
+    state.targetYaw -= (e.clientX - lastX)*0.0085; state.targetPitch += (e.clientY - lastY)*0.0075;
     lastX = e.clientX; lastY = e.clientY;
   });
   canvas.addEventListener('pointerup', () => { dragging = false; });
@@ -1170,17 +1313,24 @@
     state.doorOpen += (state.targetDoor - state.doorOpen) * Math.min(1, dt * 9);
     state.cassetteOut += (state.targetCassetteOut - state.cassetteOut) * Math.min(1, dt * 8);
     state.cassetteFlip += (state.targetFlip - state.cassetteFlip) * Math.min(1, dt * 10);
+    state.handleOut += (state.targetHandle - state.handleOut) * Math.min(1, dt * 9);
     state.vinylLidOpen += (state.targetVinylLid - state.vinylLidOpen) * Math.min(1, dt * 8);
     state.vinylArm += (state.targetVinylArm - state.vinylArm) * Math.min(1, dt * 6);
     if (audio.mode === 'PLAY' && state.instrument === 'vinyl') state.vinylAngle += dt * 1.9;
-    for (let k = 0; k < 6; k++) state.stringVib[k] *= Math.pow(0.08, dt);
+    if (audio.mode === 'PLAY' || audio.isRecording) state.reelAngle += dt * 2.5;
+    for (let k = 0; k < 6; k++) {
+      const target = (state.activeKey === k && (audio.mode !== 'STOP' || k === 4 || k === 5)) ? 1 : 0;
+      state.keyPress[k] += (target - state.keyPress[k]) * Math.min(1, dt * 16);
+      state.stringVib[k] *= Math.pow(0.08, dt);
+    }
+    if ((state.activeKey === 4 || state.activeKey === 5) && state.keyPress[state.activeKey] > 0.85) state.activeKey = -1;
     for (let pk = 0; pk < 14; pk++) state.pianoKeyPress[pk] *= Math.pow(0.02, dt);
     renderWebGL();
     uiTick += dt; if (uiTick > 0.25) { uiTick = 0; syncUI(); }
     requestAnimationFrame(loop);
   }
 
-  rebuildHotspots(); applyPreset('overview'); syncUI(); requestAnimationFrame(loop);
+  rebuildHotspots(); applyPreset('overview'); refreshOfflineState(); syncUI(); requestAnimationFrame(loop);
 })();
 </script>
 </body>
